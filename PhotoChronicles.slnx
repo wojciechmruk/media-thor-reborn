@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PhotoChronicles.Core/PhotoChronicles.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PhotoChronicles.Core.Tests/PhotoChronicles.Core.Tests.csproj" />
+  </Folder>
+</Solution>
