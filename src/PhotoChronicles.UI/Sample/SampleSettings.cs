@@ -1,0 +1,17 @@
+using PhotoChronicles.Core.Abstractions;
+using PhotoChronicles.Core.Planning;
+
+namespace PhotoChronicles.UI.Sample;
+
+public sealed class SampleSettings : ISettingsRepository
+{
+    private TargetLayout _layout = TargetLayout.DeviceSubfolders;
+
+    public Task<TargetLayout> GetLayoutAsync(CancellationToken cancellationToken = default) => Task.FromResult(_layout);
+
+    public Task SetLayoutAsync(TargetLayout layout, CancellationToken cancellationToken = default)
+    {
+        _layout = layout;
+        return Task.CompletedTask;
+    }
+}

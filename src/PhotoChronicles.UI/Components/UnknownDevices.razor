@@ -5,20 +5,8 @@
 
         @foreach (var device in Devices)
         {
-            <div class="unknown-row">
-                <div class="unknown-row__name">
-                    <div class="mono">@device.RawName</div>
-                    <div class="muted small">@L["UnknownDevices_FilesInScan", device.FileCount]</div>
-                </div>
-                <input class="field-input" placeholder="@L["Device_AliasPlaceholder"]" aria-label="@L["Device_Alias"]" value="@device.SuggestedAlias" />
-                <select class="field-input" aria-label="@L["Device_Category"]">
-                    @foreach (var category in Enum.GetValues<DeviceCategory>())
-                    {
-                        <option value="@category">@L[DeviceCategoryPresentation.LabelKey(category)]</option>
-                    }
-                </select>
-                <button class="button button--primary button--small" disabled title="@L["ComingSoon_Edit"]">@L["UnknownDevices_Save"]</button>
-            </div>
+            <DeviceEditor @key="device.RawName" Device="Suggest(device)" Title="@device.RawName"
+                          Description="@L["UnknownDevices_FilesInScan", device.FileCount]" OnSave="OnSave" />
         }
     </section>
 }
@@ -26,4 +14,21 @@
 @code {
     [Parameter, EditorRequired]
     public IReadOnlyList<UnknownDevice> Devices { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<DeviceProfile> Known { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<DeviceProfile> OnSave { get; set; }
+
+    private DeviceProfile Suggest(UnknownDevice device)
+    {
+        var suggestion = DeviceSuggestion.For(device.Make, device.Model);
+
+        // Two phones name their videos the same way, so only the first one may claim the pattern.
+        var isPatternFree = Known.All(known => known.FileNamePattern != suggestion.FileNamePattern);
+        return new DeviceProfile(
+            0, device.Make, device.Model, isPatternFree ? suggestion.FileNamePattern : string.Empty,
+            suggestion.Alias, suggestion.Category, TimeSpan.Zero, device.FileCount);
+    }
 }

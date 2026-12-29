@@ -1,3 +1,5 @@
+@inject PlanState Plan
+
 <aside class="details" aria-label="@L["Details_Label"]">
     <div class="details__header">
         <span class="details__title">@L["Details_Title"]</span>
@@ -21,11 +23,22 @@
         <dt>@L["Details_Gps"]</dt><dd class="mono">@(Item.Location?.ToString() ?? L["None"])</dd>
     </dl>
 
+    @if (Copies is { Count: > 0 } copies)
+    {
+        <div class="date-editor">
+            <span class="field-label">@L["Details_Copies", copies.Count]</span>
+            @foreach (var copy in copies)
+            {
+                <button class="link-button mono small" @onclick="() => Plan.Select(copy.Id)">@copy.SourcePath</button>
+            }
+        </div>
+    }
+
     <DateEditor Item="Item" />
 
     <div class="details__target">
         <label class="field-label" for="target-path">@L["Details_TargetPath"]</label>
-        <input id="target-path" class="field-input mono" value="@Item.TargetPath" readonly />
+        <input id="target-path" class="field-input mono" value="@(Item.TargetPath.Length > 0 ? Item.TargetPath : L["Plan_Skipped"])" readonly />
         <button class="button button--outline button--block" disabled title="@L["ComingSoon_Calendar"]">
             @L["Details_CreateEvent"]
         </button>
@@ -38,6 +51,9 @@
 
     [Parameter]
     public EventCallback OnClose { get; set; }
+
+    private IReadOnlyList<PlanItem> Copies =>
+        Plan.Items.Where(item => item.Id != Item.Id && item.Hash == Item.Hash).ToList();
 
     private string DeviceText => string.Join(
         " → ", new[] { Item.DeviceModel, Item.DeviceAlias }.Where(text => text.Length > 0).DefaultIfEmpty(L["None"]));

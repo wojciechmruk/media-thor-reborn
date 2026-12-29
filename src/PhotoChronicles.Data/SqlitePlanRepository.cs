@@ -46,7 +46,7 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
     {
         var rows = await QueryAsync(
             $"""
-            SELECT f.id, f.path, f.file_name, f.date_best, f.companion_of_id, {ClockOffset}
+            SELECT f.id, f.path, f.file_name, f.date_best, f.sha256, f.companion_of_id, d.alias, {ClockOffset}
             FROM files f
             LEFT JOIN device_profiles d ON d.id = f.device_profile_id
             WHERE f.state = 'present' AND f.sha256 IS NOT NULL
@@ -58,10 +58,21 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
                     reader.Integer("id"),
                     reader.Text("file_name"),
                     (ParseDate(reader.TextOrNull("date_best")) + ReadClockOffset(reader))?.DateTime,
+                    reader.Text("sha256"),
+                    reader.Text("alias"),
                     reader.IntegerOrNull("companion_of_id"))),
             cancellationToken);
 
         return rows.Where(row => PathRules.IsUnder(row.Path, sourceRoot)).Select(row => row.Input).ToList();
+    }
+
+    public async Task<IReadOnlySet<string>> GetHashesAsync(string root, CancellationToken cancellationToken = default)
+    {
+        var files = await QueryAsync(
+            "SELECT path, sha256 FROM files WHERE state = 'present' AND sha256 IS NOT NULL",
+            reader => (Path: reader.Text("path"), Sha256: reader.Text("sha256")),
+            cancellationToken);
+        return files.Where(file => PathRules.IsUnder(file.Path, root)).Select(file => file.Sha256).ToHashSet();
     }
 
     public Task SaveAsync(IReadOnlyCollection<PlanDecision> decisions, CancellationToken cancellationToken = default) =>
@@ -72,11 +83,13 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
                 {
                     await transaction.ExecuteAsync(
                         """
-                        UPDATE files SET target_path = $target, plan_status = $status
-                        WHERE id = $id AND (target_path IS NOT $target OR plan_status IS NOT $status)
+                        UPDATE files SET target_path = $target, plan_status = $status, calendar_event_id = $event
+                        WHERE id = $id AND (target_path IS NOT $target OR plan_status IS NOT $status
+                            OR calendar_event_id IS NOT $event)
                         """,
                         ("$id", decision.Id),
                         ("$target", decision.TargetPath),
+                        ("$event", decision.EventId),
                         ("$status", EnumText.Status.ToText(decision.Status)));
                 }
             },

@@ -12,6 +12,9 @@ public interface IPlanRepository
     /// <summary>Returns readable files under the source folder, companions included.</summary>
     Task<IReadOnlyList<PlanInput>> GetInputsAsync(string sourceRoot, CancellationToken cancellationToken = default);
 
+    /// <summary>Returns content hashes of known files located under the folder.</summary>
+    Task<IReadOnlySet<string>> GetHashesAsync(string root, CancellationToken cancellationToken = default);
+
     Task SaveAsync(IReadOnlyCollection<PlanDecision> decisions, CancellationToken cancellationToken = default);
 
     Task SetIncludedAsync(long fileId, bool isIncluded, CancellationToken cancellationToken = default);

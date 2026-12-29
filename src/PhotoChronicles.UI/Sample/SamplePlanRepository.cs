@@ -70,6 +70,9 @@ public sealed class SamplePlanRepository : IPlanRepository
         string sourceRoot, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<PlanInput>>([]);
 
+    public Task<IReadOnlySet<string>> GetHashesAsync(string root, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlySet<string>>(new HashSet<string>());
+
     public Task SaveAsync(IReadOnlyCollection<PlanDecision> decisions, CancellationToken cancellationToken = default) =>
         Task.CompletedTask;
 

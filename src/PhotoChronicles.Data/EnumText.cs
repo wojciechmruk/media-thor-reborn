@@ -1,6 +1,7 @@
 using PhotoChronicles.Core.Folders;
 using PhotoChronicles.Core.Metadata;
 using PhotoChronicles.Core.Models;
+using PhotoChronicles.Core.Planning;
 using PhotoChronicles.Core.Scanning;
 
 namespace PhotoChronicles.Data;
@@ -42,6 +43,10 @@ internal static class EnumText
     public static readonly EnumText<FolderRole> Folder = new(
         (FolderRole.Source, "source"),
         (FolderRole.Target, "target"));
+
+    public static readonly EnumText<TargetLayout> Layout = new(
+        (TargetLayout.DeviceSubfolders, "device_subfolders"),
+        (TargetLayout.SingleFolder, "single_folder"));
 
     public static readonly EnumText<DateSource> Date = new(
         (DateSource.ExifOriginal, "exif_original"),

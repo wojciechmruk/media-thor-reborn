@@ -84,7 +84,6 @@ public sealed class RepositoryTests : DatabaseTest
     {
         Execute("""
             INSERT INTO device_profiles (id, make, model, alias, category) VALUES (1, 'GoPro', 'HERO11', 'GoPro', 'action_camera');
-            INSERT INTO unknown_devices (make, model) VALUES ('Apple', 'iPhone 15');
             INSERT INTO files (path, file_name, kind, size_bytes, last_write_utc_ticks, device_make, device_model, device_profile_id)
             VALUES ('/a.mp4', 'a.mp4', 'video', 1, 1, 'GoPro', 'HERO11', 1),
                    ('/b.jpg', 'b.jpg', 'photo', 1, 1, 'apple', 'IPHONE 15', NULL);
@@ -95,7 +94,7 @@ public sealed class RepositoryTests : DatabaseTest
         var unknown = Assert.Single(await devices.GetUnknownDevicesAsync());
 
         Assert.Equal((DeviceCategory.ActionCamera, 1), (known.Category, known.FileCount));
-        Assert.Equal(("Apple · iPhone 15", 1), (unknown.RawName, unknown.FileCount));
+        Assert.Equal(("apple · IPHONE 15", 1), (unknown.RawName, unknown.FileCount));
     }
 
     private static CalendarEntry Malta() => new(

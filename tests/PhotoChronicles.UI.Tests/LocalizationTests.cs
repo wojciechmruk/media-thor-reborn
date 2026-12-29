@@ -37,6 +37,7 @@ public sealed class LocalizationTests
             .Concat(Enum.GetValues<DeviceCategory>().Select(DeviceCategoryPresentation.LabelKey))
             .Concat(Enum.GetValues<CalendarEntryProblem>().Select(problem => $"CalendarEntryProblem_{problem}"))
             .Concat(Enum.GetValues<DateSource>().Select(source => $"DateSource_{source}"))
+            .Concat(Enum.GetValues<TargetLayout>().Select(layout => $"TargetLayout_{layout}"))
             .Concat(Enum.GetValues<FolderProblem>().Select(problem => $"FolderProblem_{problem}"))
             .Concat(Enum.GetValues<FolderRole>().SelectMany(role => new[] { $"{role}", $"{role}Folder" }));
 

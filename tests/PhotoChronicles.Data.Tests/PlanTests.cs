@@ -3,6 +3,7 @@ using PhotoChronicles.Core;
 using PhotoChronicles.Core.Abstractions;
 using PhotoChronicles.Core.Metadata;
 using PhotoChronicles.Core.Models;
+using PhotoChronicles.Core.Planning;
 using PhotoChronicles.TestMedia;
 
 namespace PhotoChronicles.Data.Tests;
@@ -37,9 +38,14 @@ public sealed class PlanTests : DatabaseTest
         var items = (await Plan.GetPlanAsync(_source)).ToDictionary(
             item => Path.GetRelativePath(_source, item.SourcePath).Replace('\\', '/'));
         Assert.Equal(TestMediaCatalog.All.Count, items.Count);
-        Assert.All(TestMediaCatalog.All, testCase => Assert.StartsWith(
-            $"{testCase.Expected.Date:yyyy/MM/yyyy-MM-dd}/", items[testCase.RelativePath].TargetPath));
-        Assert.Distinct(items.Values.Select(item => item.TargetPath), StringComparer.OrdinalIgnoreCase);
+        Assert.Equal(
+            "original (copy).jpg", Assert.Single(items.Values, item => item.Status == PlanStatus.Duplicate).FileName);
+        var planned = TestMediaCatalog.All.Where(testCase => items[testCase.RelativePath].Status != PlanStatus.Duplicate);
+        Assert.All(planned, testCase => Assert.StartsWith(
+            FormattableString.Invariant($"{testCase.Expected.Date:yyyy}/{testCase.Expected.Date:MM}/{testCase.Expected.Date:yyyy-MM-dd}/"),
+            items[testCase.RelativePath].TargetPath));
+        Assert.Distinct(
+            planned.Select(testCase => items[testCase.RelativePath].TargetPath), StringComparer.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -56,18 +62,14 @@ public sealed class PlanTests : DatabaseTest
     {
         TestMediaWriter.Write(_source, TestMediaCatalog.All[0]);
         await ScanAndPlanAsync();
-        Execute("""
-            INSERT INTO device_profiles (id, make, model, alias, category, clock_offset_seconds)
-            VALUES (1, 'Xiaomi', '2311DRK48G', 'Phone', 'phone', 3600);
-            UPDATE files SET device_profile_id = 1;
-            """);
+        await Devices.SaveAsync(Phone with { ClockOffset = TimeSpan.FromHours(1) });
         var id = (await Plan.GetPlanAsync(_source)).Single().Id;
 
         await Plan.SetDateAsync(id, new DateCandidate(DateSource.Manual, new DateTime(1999, 12, 31, 23, 30, 0)));
         await ScanAndPlanAsync();
 
         var item = (await Plan.GetPlanAsync(_source)).Single();
-        Assert.Equal((DateSource.Manual, "1999/12/1999-12-31/IMG_20250728_091643.jpg"), (item.DateSource, item.TargetPath));
+        Assert.Equal((DateSource.Manual, "1999/12/1999-12-31/Phone/IMG_20250728_091643.jpg"), (item.DateSource, item.TargetPath));
         Assert.Contains(await Plan.GetDatesAsync(id), date => date.Source == DateSource.ExifOriginal);
     }
 
@@ -97,6 +99,68 @@ public sealed class PlanTests : DatabaseTest
 
         Assert.False((await Plan.GetPlanAsync(_source)).Single().IncludedInPlan);
     }
+
+    [Fact]
+    public async Task Rebuild_NamedDevice_RecognizesPhotosByExifAndVideosByName()
+    {
+        TestMediaWriter.Write(_source, Case("basic/IMG_20250728_091643.jpg"));
+        TestMediaWriter.Write(_source, Case("time-zone/VID_20250728_123024.mp4"));
+        TestMediaWriter.Write(_source, Case("time-zone/DJI_0001.MP4"));
+        await ScanAndPlanAsync();
+        Assert.Equal("Xiaomi · 2311DRK48G", Assert.Single(await Devices.GetUnknownDevicesAsync()).RawName);
+
+        await Devices.SaveAsync(Phone);
+        await ScanAndPlanAsync();
+
+        Assert.Empty(await Devices.GetUnknownDevicesAsync());
+        Assert.Equal(2, Assert.Single(await Devices.GetDevicesAsync()).FileCount);
+        Assert.Equal(
+            ["", "Phone", "Phone"], (await Plan.GetPlanAsync(_source)).Select(item => item.DeviceAlias).Order());
+    }
+
+    [Fact]
+    public async Task Rebuild_ClockOffset_MovesFileToTheRightDay()
+    {
+        TestMediaWriter.Write(_source, Case("time-zone/after-midnight.jpg"));
+        await Devices.SaveAsync(Phone with { ClockOffset = TimeSpan.FromHours(-1) });
+
+        await ScanAndPlanAsync();
+
+        Assert.StartsWith("2025/07/2025-07-28/", (await Plan.GetPlanAsync(_source)).Single().TargetPath);
+    }
+
+    [Fact]
+    public async Task Rebuild_ApprovedEvent_NamesFolderAndCountsFiles()
+    {
+        TestMediaWriter.Write(_source, TestMediaCatalog.All[0]);
+        var calendar = _services.GetRequiredService<ICalendarRepository>();
+        var day = new DateOnly(2025, 7, 28);
+        await calendar.SaveAsync(new(0, day, day, null, null, "", "Siemiany", null, CalendarEntryKind.Approved, 0));
+
+        await ScanAndPlanAsync();
+
+        Assert.Equal(
+            "2025/07/2025-07-28_Siemiany/IMG_20250728_091643.jpg", (await Plan.GetPlanAsync(_source)).Single().TargetPath);
+        Assert.Equal(1, Assert.Single(await calendar.GetEntriesAsync(day, day)).FileCount);
+    }
+
+    [Fact]
+    public async Task Layout_Saved_IsUsedByPlan()
+    {
+        TestMediaWriter.Write(_source, TestMediaCatalog.All[0]);
+        await _services.GetRequiredService<ISettingsRepository>().SetLayoutAsync(TargetLayout.SingleFolder);
+
+        await ScanAndPlanAsync();
+
+        Assert.Equal("2025/07/2025-07-28/2025-07-28_091643.jpg", (await Plan.GetPlanAsync(_source)).Single().TargetPath);
+    }
+
+    private static DeviceProfile Phone { get; } =
+        new(0, "Xiaomi", "2311DRK48G", "vid_*", "Phone", DeviceCategory.Phone, TimeSpan.Zero, 0);
+
+    private IDeviceRepository Devices => _services.GetRequiredService<IDeviceRepository>();
+
+    private static TestMediaCase Case(string path) => TestMediaCatalog.All.Single(item => item.RelativePath == path);
 
     private async Task ScanAndPlanAsync(string? target = null)
     {

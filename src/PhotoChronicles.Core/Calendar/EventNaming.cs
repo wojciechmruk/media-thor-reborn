@@ -14,32 +14,14 @@ public static class EventNaming
     /// <summary>For example "2026/12/2026-12-05_Portlaoise_Zawody_BJJ/".</summary>
     public static string Folder(CalendarEntry entry)
     {
-        var parts = NameParts(entry.Location, entry.Title).Select(ToFolderText).Where(part => part.Length > 0);
+        var parts = NameParts(entry.Location, entry.Title).Select(FolderText).Where(part => part.Length > 0);
         var name = string.Join('_', parts.Prepend(DateRange(entry.FirstDay, entry.LastDay)));
 
         return string.Create(CultureInfo.InvariantCulture, $"{entry.FirstDay:yyyy}/{entry.FirstDay:MM}/{name}/");
     }
 
-    private static IEnumerable<string> NameParts(string? location, string? title) =>
-        new[] { location, title }
-            .Where(part => !string.IsNullOrWhiteSpace(part))
-            .Select(part => part!.Trim())
-            .Distinct(StringComparer.OrdinalIgnoreCase);
-
-    private static string DateRange(DateOnly first, DateOnly last)
-    {
-        var start = first.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        if (first == last)
-        {
-            return start;
-        }
-
-        var sameMonth = first.Year == last.Year && first.Month == last.Month;
-        return $"{start}_{last.ToString(sameMonth ? "dd" : "yyyy-MM-dd", CultureInfo.InvariantCulture)}";
-    }
-
-    // Plain ASCII-like names are safe on Windows, Linux and network shares alike.
-    private static string ToFolderText(string text)
+    /// <summary>Plain ASCII-like text, safe as a folder name on Windows, Linux and network shares alike.</summary>
+    public static string FolderText(string text)
     {
         var result = new StringBuilder(text.Length);
         foreach (var character in text.Normalize(NormalizationForm.FormD))
@@ -61,5 +43,23 @@ public static class EventNaming
         }
 
         return result.ToString().Trim('_');
+    }
+
+    private static IEnumerable<string> NameParts(string? location, string? title) =>
+        new[] { location, title }
+            .Where(part => !string.IsNullOrWhiteSpace(part))
+            .Select(part => part!.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+
+    private static string DateRange(DateOnly first, DateOnly last)
+    {
+        var start = first.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        if (first == last)
+        {
+            return start;
+        }
+
+        var sameMonth = first.Year == last.Year && first.Month == last.Month;
+        return $"{start}_{last.ToString(sameMonth ? "dd" : "yyyy-MM-dd", CultureInfo.InvariantCulture)}";
     }
 }

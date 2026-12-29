@@ -14,9 +14,8 @@
   <data name="Calendar_Grid" xml:space="preserve"><value>Month calendar</value></data>
   <data name="Calendar_NextMonth" xml:space="preserve"><value>Next month</value></data>
   <data name="Calendar_PreviousMonth" xml:space="preserve"><value>Previous month</value></data>
-  <data name="Calendar_Proposal" xml:space="preserve"><value>GPS proposal</value></data>
+  <data name="Calendar_Proposal" xml:space="preserve"><value>Proposal</value></data>
   <data name="ComingSoon_Calendar" xml:space="preserve"><value>Coming soon</value></data>
-  <data name="ComingSoon_Edit" xml:space="preserve"><value>Editing arrives later</value></data>
   <data name="Counter_Duplicates" xml:space="preserve"><value>duplicates</value></data>
   <data name="Counter_Files" xml:space="preserve"><value>files</value></data>
   <data name="Counter_Warnings" xml:space="preserve"><value>warnings</value></data>
@@ -48,8 +47,6 @@
   <data name="Devices_Empty" xml:space="preserve"><value>No devices yet. They will appear here after the first folder scan.</value></data>
   <data name="Devices_Example" xml:space="preserve"><value>Example:</value></data>
   <data name="Devices_FilesInEventFolder" xml:space="preserve"><value>Files in the event folder</value></data>
-  <data name="Devices_SingleFolder" xml:space="preserve"><value>One folder + alias in file name</value></data>
-  <data name="Devices_Subfolders" xml:space="preserve"><value>Device subfolders</value></data>
   <data name="Devices_Title" xml:space="preserve"><value>Devices</value></data>
   <data name="Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Editor_ConfirmDelete" xml:space="preserve"><value>Really delete? Click again</value></data>
@@ -104,6 +101,14 @@
   <data name="Thumbnails_Info" xml:space="preserve"><value>thumbnails are kept in a separate folder</value></data>
   <data name="Thumbnails_Clear" xml:space="preserve"><value>Clear thumbnails</value></data>
   <data name="Thumbnails_Cleared" xml:space="preserve"><value>Deleted: {0}</value></data>
+  <data name="TargetLayout_DeviceSubfolders" xml:space="preserve"><value>Device subfolders</value></data>
+  <data name="TargetLayout_SingleFolder" xml:space="preserve"><value>One folder + alias in the name</value></data>
+  <data name="Device_Pattern" xml:space="preserve"><value>File name pattern</value></data>
+  <data name="Device_PatternHelp" xml:space="preserve"><value>Recognizes files without EXIF, e.g. GX* or VID_*</value></data>
+  <data name="Device_OffsetMinutes" xml:space="preserve"><value>Clock correction (min)</value></data>
+  <data name="Calendar_FromFolders" xml:space="preserve"><value>Suggest from folders</value></data>
+  <data name="Calendar_Proposed" xml:space="preserve"><value>New proposals: {0}. Open and save to approve.</value></data>
+  <data name="Details_Copies" xml:space="preserve"><value>Identical files: {0}</value></data>
   <data name="OperationMode" xml:space="preserve"><value>Operation mode</value></data>
   <data name="OperationMode_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="OperationMode_Move" xml:space="preserve"><value>Move</value></data>

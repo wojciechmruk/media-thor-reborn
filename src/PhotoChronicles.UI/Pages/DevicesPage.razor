@@ -1,5 +1,7 @@
 @page "/urzadzenia"
 @inject IDeviceRepository Repository
+@inject ISettingsRepository Settings
+@inject LibraryState Library
 
 <div class="devices-page">
     <section class="devices-main">
@@ -11,8 +13,11 @@
             <div class="organization">
                 <span class="muted small">@L["Devices_FilesInEventFolder"]</span>
                 <div class="segmented">
-                    <button class="segmented__item @(_useSubfolders ? "segmented__item--active" : string.Empty)" @onclick="() => _useSubfolders = true">@L["Devices_Subfolders"]</button>
-                    <button class="segmented__item @(!_useSubfolders ? "segmented__item--active" : string.Empty)" @onclick="() => _useSubfolders = false">@L["Devices_SingleFolder"]</button>
+                    @foreach (var layout in Enum.GetValues<TargetLayout>())
+                    {
+                        <button class="segmented__item @(_layout == layout ? "segmented__item--active" : string.Empty)"
+                                @onclick="() => SetLayoutAsync(layout)">@L[$"TargetLayout_{layout}"]</button>
+                    }
                 </div>
             </div>
         </div>
@@ -21,24 +26,47 @@
             <span class="muted">@L["Devices_Example"] </span>@Example
         </div>
 
-        <UnknownDevices Devices="_unknown" />
+        <UnknownDevices Devices="_unknown" Known="_devices" OnSave="SaveAsync" />
 
-        <DeviceTable Devices="_devices" />
+        <DeviceTable Devices="_devices" OnSave="SaveAsync" />
     </section>
 </div>
 
 @code {
     private IReadOnlyList<DeviceProfile> _devices = [];
     private IReadOnlyList<UnknownDevice> _unknown = [];
-    private bool _useSubfolders = true;
+    private TargetLayout _layout;
 
     protected override async Task OnInitializedAsync()
+    {
+        _layout = await Settings.GetLayoutAsync();
+        await LoadAsync();
+    }
+
+    private string Example => _layout switch
+    {
+        TargetLayout.DeviceSubfolders => "2026/12/2026-12-05_Portlaoise_Zawody_BJJ/GoPro/GX010231.MP4",
+        TargetLayout.SingleFolder => "2026/12/2026-12-05_Portlaoise_Zawody_BJJ/2026-12-05_110200_GoPro.MP4",
+        _ => throw new InvalidOperationException($"Unknown layout: {_layout}"),
+    };
+
+    private async Task LoadAsync()
     {
         _devices = await Repository.GetDevicesAsync();
         _unknown = await Repository.GetUnknownDevicesAsync();
     }
 
-    private string Example => _useSubfolders
-        ? "2026/12/2026-12-05_Portlaoise_Zawody_BJJ/GoPro/GX010231.MP4"
-        : "2026/12/2026-12-05_Portlaoise_Zawody_BJJ/2026-12-05_110200_GoPro.MP4";
+    private async Task SaveAsync(DeviceProfile device)
+    {
+        await Repository.SaveAsync(device);
+        await Library.RefreshAsync();
+        await LoadAsync();
+    }
+
+    private async Task SetLayoutAsync(TargetLayout layout)
+    {
+        _layout = layout;
+        await Settings.SetLayoutAsync(layout);
+        await Library.RefreshAsync();
+    }
 }

@@ -1,4 +1,6 @@
 @inject IDeviceRepository Devices
+@inject PlanState Plan
+@implements IDisposable
 
 <nav class="side-nav" aria-label="@L["Nav_Views"]">
     <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">
@@ -32,6 +34,17 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _unknownCount = (await Devices.GetUnknownDevicesAsync()).Count;
+        Plan.Changed += Refresh;
+        await CountAsync();
     }
+
+    public void Dispose() => Plan.Changed -= Refresh;
+
+    private void Refresh() => InvokeAsync(async () =>
+    {
+        await CountAsync();
+        StateHasChanged();
+    });
+
+    private async Task CountAsync() => _unknownCount = (await Devices.GetUnknownDevicesAsync()).Count;
 }

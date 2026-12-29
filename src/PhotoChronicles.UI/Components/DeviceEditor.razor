@@ -1,0 +1,55 @@
+<div class="unknown-row">
+    <div class="unknown-row__name">
+        <div class="mono">@Title</div>
+        <div class="muted small">@Description</div>
+    </div>
+    <label class="field-label">@L["Device_Alias"]
+        <input class="field-input" placeholder="@L["Device_AliasPlaceholder"]" @bind="_alias" @bind:event="oninput" />
+    </label>
+    <label class="field-label">@L["Device_Category"]
+        <select class="field-input" @bind="_category">
+            @foreach (var category in Enum.GetValues<DeviceCategory>())
+            {
+                <option value="@category">@L[DeviceCategoryPresentation.LabelKey(category)]</option>
+            }
+        </select>
+    </label>
+    <label class="field-label">@L["Device_Pattern"]
+        <input class="field-input mono" title="@L["Device_PatternHelp"]" @bind="_pattern" />
+    </label>
+    <label class="field-label">@L["Device_OffsetMinutes"]
+        <input class="field-input" type="number" step="any" @bind="_offsetMinutes" />
+    </label>
+    <button class="button button--primary button--small" disabled="@string.IsNullOrWhiteSpace(_alias)" @onclick="SaveAsync">@L["UnknownDevices_Save"]</button>
+</div>
+
+@code {
+    private string _alias = string.Empty;
+    private string? _pattern;
+    private DeviceCategory _category;
+    private double _offsetMinutes;
+
+    /// <summary>Starting values. Later changes are ignored, so typing is never interrupted; use @key to switch devices.</summary>
+    [Parameter, EditorRequired]
+    public DeviceProfile Device { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Description { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<DeviceProfile> OnSave { get; set; }
+
+    protected override void OnInitialized() => (_alias, _pattern, _category, _offsetMinutes) =
+        (Device.Alias, Device.FileNamePattern, Device.Category, Device.ClockOffset.TotalMinutes);
+
+    private Task SaveAsync() => OnSave.InvokeAsync(Device with
+    {
+        Alias = _alias.Trim(),
+        FileNamePattern = _pattern?.Trim() ?? string.Empty,
+        Category = _category,
+        ClockOffset = TimeSpan.FromMinutes(_offsetMinutes),
+    });
+}

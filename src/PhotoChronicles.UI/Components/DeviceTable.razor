@@ -23,9 +23,19 @@
                     <td><span class="mono small @(device.ClockOffset == TimeSpan.Zero ? "muted" : "accent")">@Formatting.Offset(device.ClockOffset)</span></td>
                     <td>@device.FileCount.ToString("N0", CultureInfo.CurrentCulture)</td>
                     <td class="align-right">
-                        <button class="button button--outline button--small" aria-label="@L["Device_Edit"]" disabled title="@L["ComingSoon_Edit"]">@L["Edit"]</button>
+                        <button class="button button--outline button--small" aria-label="@L["Device_Edit"]"
+                                @onclick="() => _editedId = _editedId == device.Id ? null : device.Id">@L["Edit"]</button>
                     </td>
                 </tr>
+                @if (_editedId == device.Id)
+                {
+                    <tr>
+                        <td colspan="6">
+                            <DeviceEditor @key="device.Id" Device="device" Title="@device.Alias"
+                                          Description="@device.FileNamePattern" OnSave="SaveAsync" />
+                        </td>
+                    </tr>
+                }
             }
         </tbody>
     </table>
@@ -36,6 +46,17 @@
 </div>
 
 @code {
+    private long? _editedId;
+
     [Parameter, EditorRequired]
     public IReadOnlyList<DeviceProfile> Devices { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<DeviceProfile> OnSave { get; set; }
+
+    private async Task SaveAsync(DeviceProfile device)
+    {
+        await OnSave.InvokeAsync(device);
+        _editedId = null;
+    }
 }
