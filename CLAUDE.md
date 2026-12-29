@@ -15,6 +15,7 @@ Lokalna aplikacja .NET 10 do porządkowania rodzinnych zdjęć i filmów. Ustale
 - `dotnet test tests/PhotoChronicles.Core.Tests` albo `dotnet test tests/PhotoChronicles.Data.Tests`
 - `dotnet run --project src/PhotoChronicles.Preview --urls http://localhost:5187`
 - Dane przykładowe zamiast prawdziwej bazy: `PHOTOCHRONICLES_DEMO=1`. Inny plik bazy (np. do testów): `PHOTOCHRONICLES_DB=/tmp/test.db`.
+- Spreparowane pliki do testów (z `expected.csv`): `dotnet run --project tests/PhotoChronicles.TestMedia -- test_media` (folder musi być pusty).
 - Interfejs po angielsku: zmienna `PHOTOCHRONICLES_LANGUAGE=en` przed poleceniem.
 - `PhotoChronicles.Desktop` nie działa na tym Linuksie (za stare GLIBC), podgląd jest w Preview.
 

@@ -484,3 +484,6 @@ $RECYCLE.BIN/
 
 # Private project documents (kept locally only)
 /docs/
+
+# Synthetic media written by tests/PhotoChronicles.TestMedia
+/test_media/
