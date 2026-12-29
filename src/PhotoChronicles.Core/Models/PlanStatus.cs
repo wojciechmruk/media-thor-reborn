@@ -1,6 +1,6 @@
 namespace PhotoChronicles.Core.Models;
 
-/// <summary>Status pliku w planie Dry-Run.</summary>
+/// <summary>Status of a file in the Dry-Run plan.</summary>
 public enum PlanStatus
 {
     Ok,

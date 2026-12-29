@@ -1,4 +1,4 @@
 namespace PhotoChronicles.Core.Models;
 
-/// <summary>Urządzenie bez aliasu, czeka na nadanie nazwy.</summary>
+/// <summary>A device without an alias, waiting to be named.</summary>
 public sealed record UnknownDevice(string RawName, int FileCount, string SuggestedAlias);

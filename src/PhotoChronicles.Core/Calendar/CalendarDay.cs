@@ -2,8 +2,8 @@ using PhotoChronicles.Core.Models;
 
 namespace PhotoChronicles.Core.Calendar;
 
-/// <summary>Wydarzenie widoczne w danym dniu. Kontynuacja to dzień inny niż pierwszy dzień wpisu.</summary>
+/// <summary>An event visible on a given day. A continuation is any day other than the first day of the entry.</summary>
 public sealed record CalendarDayEvent(CalendarEntry Entry, bool IsContinuation);
 
-/// <summary>Jedna komórka siatki miesiąca.</summary>
+/// <summary>A single cell of the month grid.</summary>
 public sealed record CalendarDay(DateOnly Date, bool IsInMonth, IReadOnlyList<CalendarDayEvent> Events);

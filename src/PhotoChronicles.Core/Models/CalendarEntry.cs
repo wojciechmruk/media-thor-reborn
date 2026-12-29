@@ -1,6 +1,6 @@
 namespace PhotoChronicles.Core.Models;
 
-/// <summary>Wpis kalendarza: zatwierdzone wydarzenie albo propozycja z GPS.</summary>
+/// <summary>A calendar entry: an approved event or a proposal derived from GPS.</summary>
 public sealed record CalendarEntry(
     DateOnly FirstDay,
     DateOnly LastDay,

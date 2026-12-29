@@ -8,8 +8,8 @@ namespace PhotoChronicles.UI;
 public static class UiServiceCollectionExtensions
 {
     /// <summary>
-    /// Rejestruje UI wspólne dla wszystkich hostów (Photino, podgląd w przeglądarce).
-    /// Repozytoria są przykładowe; kolejne kroki podmieniają je na implementacje z bazy.
+    /// Registers the UI shared by all hosts (Photino, browser preview).
+    /// Repositories hold sample data; later steps replace them with database implementations.
     /// </summary>
     public static IServiceCollection AddPhotoChroniclesUi(this IServiceCollection services) =>
         services

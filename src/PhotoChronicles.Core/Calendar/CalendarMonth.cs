@@ -2,7 +2,7 @@ using PhotoChronicles.Core.Models;
 
 namespace PhotoChronicles.Core.Calendar;
 
-/// <summary>Buduje siatkę miesiąca (tydzień od poniedziałku, 6 wierszy) z wpisów kalendarza.</summary>
+/// <summary>Builds a month grid (weeks start on Monday, 6 rows) from calendar entries.</summary>
 public static class CalendarMonth
 {
     public const int CellCount = 42;

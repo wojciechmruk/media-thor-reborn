@@ -3,7 +3,7 @@ using PhotoChronicles.Core.Models;
 
 namespace PhotoChronicles.UI.Sample;
 
-/// <summary>Dane przykładowe z makiety. Usuwane, gdy pojawi się skaner.</summary>
+/// <summary>Sample data from the mockup. To be removed once the scanner exists.</summary>
 public sealed class SamplePlanRepository : IPlanRepository
 {
     private static readonly DateTimeOffset Dec5 = new(2026, 12, 5, 10, 14, 0, TimeSpan.Zero);

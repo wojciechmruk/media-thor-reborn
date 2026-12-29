@@ -51,7 +51,7 @@
     private static string EndText(CalendarEntry entry) =>
         entry.EndTime is { } end ? $"{Formatting.Day(entry.LastDay)} {Formatting.Time(end)}" : "—";
 
-    // Tymczasowo: nazewnictwo folderów wydarzeń trafi do Core (CalendarResolver, krok 5).
+    // Temporary: event folder naming will move to Core (CalendarResolver, step 5).
     private static string FolderName(CalendarEntry entry) =>
         $"{entry.FirstDay:yyyy}/{entry.FirstDay:MM}/{entry.FirstDay:yyyy-MM-dd}_{entry.Location.Replace(' ', '_')}/";
 }

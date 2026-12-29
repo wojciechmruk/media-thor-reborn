@@ -9,8 +9,8 @@ public enum HashAlgorithmKind
 }
 
 /// <summary>
-/// Streamingowe liczenie sum kontrolnych plików (XxHash64 / XxHash128).
-/// Plik nie jest ładowany do pamięci w całości.
+/// Streaming file checksums (XxHash64 / XxHash128).
+/// The file is never loaded into memory as a whole.
 /// </summary>
 public static class FileHasher
 {

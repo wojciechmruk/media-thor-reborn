@@ -1,6 +1,6 @@
 namespace PhotoChronicles.Core.Models;
 
-/// <summary>Znane urządzenie: mapowanie Make/Model na alias, kategorię i offset zegara.</summary>
+/// <summary>A known device: maps Make/Model to an alias, category and clock offset.</summary>
 public sealed record DeviceProfile(
     string Make,
     string Model,

@@ -3,7 +3,7 @@ using PhotoChronicles.Core.Models;
 
 namespace PhotoChronicles.UI.Sample;
 
-/// <summary>Dane przykładowe urządzeń z makiety.</summary>
+/// <summary>Sample devices from the mockup.</summary>
 public sealed class SampleDeviceRepository : IDeviceRepository
 {
     private static readonly IReadOnlyList<DeviceProfile> Devices =

@@ -3,7 +3,7 @@ using PhotoChronicles.Core.Models;
 
 namespace PhotoChronicles.UI.Sample;
 
-/// <summary>Dane przykładowe kalendarza z makiety grudnia 2026.</summary>
+/// <summary>Sample calendar from the December 2026 mockup.</summary>
 public sealed class SampleCalendarRepository : ICalendarRepository
 {
     private static readonly IReadOnlyList<CalendarEntry> Entries =

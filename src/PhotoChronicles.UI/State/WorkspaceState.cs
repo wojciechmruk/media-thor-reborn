@@ -6,7 +6,7 @@ public enum OperationMode
     Move,
 }
 
-/// <summary>Ustawienia sesji: foldery i tryb operacji. Pasek górny czyta i zapisuje ten stan.</summary>
+/// <summary>Session settings: folders and operation mode. The top bar reads and writes this state.</summary>
 public sealed class WorkspaceState
 {
     public string SourcePath { get; private set; } = @"D:\Import\Telefon_2026-12";

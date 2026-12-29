@@ -4,7 +4,7 @@ using PhotoChronicles.Core.Planning;
 
 namespace PhotoChronicles.UI.State;
 
-/// <summary>Stan widoku Dry-Run: pliki, aktywny filtr i zaznaczony plik.</summary>
+/// <summary>Dry-Run view state: files, active filter and selected file.</summary>
 public sealed class PlanState
 {
     private IReadOnlyList<PlanItem> _items = [];

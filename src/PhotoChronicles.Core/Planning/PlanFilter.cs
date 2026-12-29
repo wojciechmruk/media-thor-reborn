@@ -26,7 +26,7 @@ public static class PlanFilterRules
     public static IReadOnlyList<PlanItem> Apply(PlanFilter filter, IEnumerable<PlanItem> items) =>
         items.Where(item => Matches(filter, item)).ToList();
 
-    /// <summary>Liczba plików pasujących do filtra; używana przy chipach statusów.</summary>
+    /// <summary>Number of files matching the filter; shown on the status chips.</summary>
     public static int Count(PlanFilter filter, IEnumerable<PlanItem> items) =>
         items.Count(item => Matches(filter, item));
 }

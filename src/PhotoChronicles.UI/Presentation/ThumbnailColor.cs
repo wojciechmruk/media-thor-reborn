@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace PhotoChronicles.UI.Presentation;
 
-/// <summary>Stabilny kolor miniatury wyliczany z hasha. Ten sam plik zawsze dostaje ten sam kolor.</summary>
+/// <summary>Stable thumbnail color derived from the hash. The same file always gets the same color.</summary>
 public static class ThumbnailColor
 {
     public static string FromHash(string hash)

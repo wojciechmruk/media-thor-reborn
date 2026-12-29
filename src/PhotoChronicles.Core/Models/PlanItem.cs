@@ -1,6 +1,6 @@
 namespace PhotoChronicles.Core.Models;
 
-/// <summary>Jeden plik w widoku Dry-Run.</summary>
+/// <summary>A single file in the Dry-Run view.</summary>
 public sealed record PlanItem(
     long Id,
     string FileName,
