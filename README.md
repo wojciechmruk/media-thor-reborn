@@ -15,7 +15,8 @@ Pełna specyfikacja: [docs/PhotoChronicles-Specyfikacja.docx](docs/PhotoChronicl
 ## Struktura
 
 - `src/PhotoChronicles.Core` — logika: Scanner, MetadataReader, Hasher, CalendarResolver, DeviceMapper, DuplicateChecker, Planner (dry-run), Executor z logiem i Undo
-- `tests/PhotoChronicles.Core.Tests` — testy jednostkowe Core
+- `src/PhotoChronicles.Data` — baza SQLite: schemat i migracje
+- `tests/` — testy Core i Data
 - `docs/` — dokumentacja
 
 ## Build
