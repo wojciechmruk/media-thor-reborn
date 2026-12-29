@@ -1,0 +1,43 @@
+@inject PlaceState Places
+@inject PlanState Plan
+@implements IDisposable
+
+@if (Places.IsRunning)
+{
+    <div class="scan-panel" role="status">
+        <progress class="scan-panel__bar" max="@Math.Max(1, Places.Progress?.TotalPlaces ?? 1)" value="@Places.Progress?.DonePlaces"></progress>
+        <span>@L["Places_Progress", Places.Progress?.DonePlaces ?? 0, Places.Progress?.TotalPlaces ?? 0]</span>
+        <button class="button button--outline button--small" @onclick="Places.Cancel">@L["Scan_Cancel"]</button>
+    </div>
+}
+else if (Places.NewAreaCount > 0)
+{
+    <div class="scan-panel">
+        <button class="button button--outline button--small" disabled="@(!Places.CanFind)" @onclick="Places.FindAsync">@L["Places_Find", Places.NewAreaCount]</button>
+        <span class="muted small">@L["Places_Privacy"]</span>
+        <a class="small" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+    </div>
+}
+@if (Places.Error is { } error)
+{
+    <div class="scan-panel scan-panel--error" role="alert">@L["Places_Failed", error]</div>
+}
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        Places.Changed += Refresh;
+        Plan.Changed += Update;
+        await Places.UpdateAsync();
+    }
+
+    public void Dispose()
+    {
+        Places.Changed -= Refresh;
+        Plan.Changed -= Update;
+    }
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    private void Update() => InvokeAsync(Places.UpdateAsync);
+}

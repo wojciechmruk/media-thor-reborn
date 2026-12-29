@@ -17,6 +17,8 @@ public static class SampleData
             .AddSingleton<IDeviceRepository, SampleDeviceRepository>()
             .AddSingleton<ISettingsRepository, SampleSettings>()
             .AddSingleton<IFolderNameRepository, SampleFolderNames>()
+            .AddSingleton<IPlaceRepository, SamplePlaces>()
+            .AddSingleton<IPlaceFinder, SamplePlaces>()
             .AddSingleton<IExecutor, SampleExecution>()
             .AddSingleton<IExecutionRepository, SampleExecution>()
             .AddSingleton<SampleLibrary>()

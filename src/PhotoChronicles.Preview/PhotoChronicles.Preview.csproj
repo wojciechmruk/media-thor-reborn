@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PhotoChronicles.Data\PhotoChronicles.Data.csproj" />
+    <ProjectReference Include="..\PhotoChronicles.Geocoding\PhotoChronicles.Geocoding.csproj" />
     <ProjectReference Include="..\PhotoChronicles.Media\PhotoChronicles.Media.csproj" />
     <ProjectReference Include="..\PhotoChronicles.UI\PhotoChronicles.UI.csproj" />
   </ItemGroup>

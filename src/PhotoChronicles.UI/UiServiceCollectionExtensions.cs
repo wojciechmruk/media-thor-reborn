@@ -21,5 +21,6 @@ public static class UiServiceCollectionExtensions
             .AddScoped<PlanState>()
             .AddScoped<WorkspaceState>()
             .AddScoped<LibraryState>()
+            .AddScoped<PlaceState>()
             .AddScoped<ExecutionState>();
 }

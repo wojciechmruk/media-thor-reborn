@@ -47,7 +47,8 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
     {
         var rows = await QueryAsync(
             $"""
-            SELECT f.id, f.path, f.file_name, f.date_best, f.sha256, f.companion_of_id, f.is_preferred, d.alias, {ClockOffset}
+            SELECT f.id, f.path, f.file_name, f.date_best, f.sha256, f.companion_of_id, f.is_preferred,
+                   f.latitude, f.longitude, d.alias, {ClockOffset}
             FROM files f
             LEFT JOIN device_profiles d ON d.id = f.device_profile_id
             WHERE f.state = 'present' AND f.sha256 IS NOT NULL
@@ -63,7 +64,8 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
                     reader.Text("alias"),
                     reader.IntegerOrNull("companion_of_id"),
                     reader.Integer("is_preferred") == 1,
-                    reader.Text("path"))),
+                    reader.Text("path"),
+                    Location: ReadLocation(reader))),
             cancellationToken);
 
         return rows.Where(row => WorkFolders.IsSourceFile(row.Path, sourceRoot)).Select(row => row.Input).ToList();
@@ -101,7 +103,7 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
                         ("$id", decision.Id),
                         ("$target", decision.TargetPath),
                         ("$event", decision.EventId),
-                        ("$label", decision.FolderLabel),
+                        ("$label", decision.Label),
                         ("$status", EnumText.Status.ToText(decision.Status)));
                 }
             },
@@ -161,13 +163,16 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
             reader.Text("target_path"),
             EnumText.Status.ToValue(reader.Text("plan_status")),
             reader.Integer("is_included") == 1,
-            reader.RealOrNull("latitude") is { } latitude && reader.RealOrNull("longitude") is { } longitude
-                ? new GeoPoint(latitude, longitude)
-                : null,
+            ReadLocation(reader),
             clockOffset,
             (int?)reader.IntegerOrNull("width"),
             (int?)reader.IntegerOrNull("height"));
     }
+
+    private static GeoPoint? ReadLocation(SqliteDataReader reader) =>
+        reader.RealOrNull("latitude") is { } latitude && reader.RealOrNull("longitude") is { } longitude
+            ? new GeoPoint(latitude, longitude)
+            : null;
 
     private static TimeSpan ReadClockOffset(SqliteDataReader reader) =>
         TimeSpan.FromSeconds(reader.Integer("clock_offset_seconds"));

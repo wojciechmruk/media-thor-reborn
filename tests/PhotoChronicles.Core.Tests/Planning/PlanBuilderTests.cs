@@ -125,6 +125,18 @@ public sealed class PlanBuilderTests
                 Rules with { Events = [Event(7, "Siemiany")] })[0].TargetPath);
 
     [Fact]
+    public void Build_Place_IsUsedOnlyWithoutBetterName()
+    {
+        var file = File(1, "a.jpg", Day) with { Place = "Łeba" };
+
+        Assert.Equal([new(1, "2025/07/2025-07-28_Leba/a.jpg", PlanStatus.Ok, null, "Łeba")], Build(file));
+        Assert.Equal("2025/07/2025-07-28_Morze/a.jpg", Build(file with { Label = Label("Morze") })[0].TargetPath);
+        Assert.Equal(
+            [new(1, "2025/07/2025-07-27_29_Siemiany/a.jpg", PlanStatus.Ok, 7)],
+            PlanBuilder.Build([file], Rules with { Events = [Event(7, "Siemiany")] }));
+    }
+
+    [Fact]
     public void Build_IdenticalFiles_PrefersTheOneFromNamedFolder() =>
         Assert.Equal(
             [PlanStatus.Duplicate, PlanStatus.Ok],

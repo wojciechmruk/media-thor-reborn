@@ -1,0 +1,36 @@
+@inject PlaceState Places
+
+@if (_place is { } place)
+{
+    <div class="date-editor">
+        <label class="field-label">
+            @L["Places_Name"]
+            <input class="field-input" placeholder="@L["None"]" @bind="_name" />
+        </label>
+        <span class="muted small">
+            @L["Places_Scope"] <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+        </span>
+        <div class="date-editor__actions">
+            <button class="button button--outline button--small" @onclick="() => Places.RenameAsync(place, _name)">@L["Places_Save"]</button>
+        </div>
+    </div>
+}
+
+@code {
+    private KnownPlace? _place;
+    private string _name = string.Empty;
+
+    [Parameter, EditorRequired]
+    public GeoPoint? Location { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        // Other changes on the page must not wipe out a name being typed.
+        var place = Location is { } point ? Places.Find(point) : null;
+        if (place != _place)
+        {
+            _place = place;
+            _name = place?.Name ?? string.Empty;
+        }
+    }
+}

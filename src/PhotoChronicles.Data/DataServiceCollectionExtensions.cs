@@ -20,6 +20,7 @@ public static class DataServiceCollectionExtensions
             .AddSingleton<IRecentFolderRepository, SqliteRecentFolderRepository>()
             .AddSingleton<ISettingsRepository, SqliteSettingsRepository>()
             .AddSingleton<IFolderNameRepository, SqliteFolderNameRepository>()
+            .AddSingleton<IPlaceRepository, SqlitePlaceRepository>()
             .AddSingleton<IExecutionRepository, SqliteExecutionRepository>()
             .AddSingleton<IScanRepository, SqliteScanRepository>();
 }

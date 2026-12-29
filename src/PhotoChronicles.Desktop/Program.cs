@@ -3,6 +3,7 @@ using Photino.Blazor;
 using PhotoChronicles.Core;
 using PhotoChronicles.Data;
 using PhotoChronicles.Desktop;
+using PhotoChronicles.Geocoding;
 using PhotoChronicles.Media;
 using PhotoChronicles.UI;
 using PhotoChronicles.UI.Folders;
@@ -25,6 +26,7 @@ else
     builder.Services
         .AddPhotoChroniclesCore()
         .AddPhotoChroniclesData(databasePath)
+        .AddPhotoChroniclesGeocoding()
         .AddPhotoChroniclesMedia(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(databasePath))!, "thumbnails"));
 }
 

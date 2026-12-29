@@ -133,6 +133,13 @@
   <data name="FolderName_Scope" xml:space="preserve"><value>Dotyczy folderu:</value></data>
   <data name="FolderName_Save" xml:space="preserve"><value>Zapisz dla całego folderu</value></data>
   <data name="FolderName_Restore" xml:space="preserve"><value>Przywróć automatyczną</value></data>
+  <data name="Places_Find" xml:space="preserve"><value>Znajdź nazwy miejsc ({0})</value></data>
+  <data name="Places_Privacy" xml:space="preserve"><value>Pyta internet tylko o nowe okolice, z dokładnością do ok. 1 km. Zdjęcia nie są wysyłane.</value></data>
+  <data name="Places_Progress" xml:space="preserve"><value>Nazwy miejsc: {0} z {1}</value></data>
+  <data name="Places_Failed" xml:space="preserve"><value>Nie udało się sprawdzić miejsc: {0}</value></data>
+  <data name="Places_Name" xml:space="preserve"><value>Miejsce z GPS</value></data>
+  <data name="Places_Scope" xml:space="preserve"><value>Dotyczy zdjęć z tej okolicy.</value></data>
+  <data name="Places_Save" xml:space="preserve"><value>Zapisz miejsce</value></data>
   <data name="OperationMode" xml:space="preserve"><value>Tryb operacji</value></data>
   <data name="OperationMode_Copy" xml:space="preserve"><value>Kopiuj</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Nie znaleziono strony.</value></data>

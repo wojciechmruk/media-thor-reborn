@@ -9,6 +9,7 @@ namespace PhotoChronicles.Core.Planning;
 /// <param name="CompanionOfId">The video this file belongs to; companions follow it.</param>
 /// <param name="IsPreferred">Chosen by the user among identical files.</param>
 /// <param name="Label">Name taken from the source folder.</param>
+/// <param name="Place">Name of the place, used when there is no better name.</param>
 public sealed record PlanInput(
     long Id,
     string FileName,
@@ -18,11 +19,13 @@ public sealed record PlanInput(
     long? CompanionOfId = null,
     bool IsPreferred = false,
     string Path = "",
-    FolderLabel? Label = null);
+    FolderLabel? Label = null,
+    GeoPoint? Location = null,
+    string? Place = null);
 
-/// <param name="FolderLabel">Name of the source folder, when it was used instead of a calendar event.</param>
+/// <param name="Label">Name of the source folder or place, when it was used instead of a calendar event.</param>
 /// <param name="TargetPath">Relative to the target folder, with '/' separators; null for files left where they are.</param>
-public sealed record PlanDecision(long Id, string? TargetPath, PlanStatus Status, long? EventId = null, string? FolderLabel = null);
+public sealed record PlanDecision(long Id, string? TargetPath, PlanStatus Status, long? EventId = null, string? Label = null);
 
 public sealed record PlanRules(
     IReadOnlyCollection<CalendarEntry> Events,
@@ -107,11 +110,12 @@ public sealed class PlanBuilder
         {
             var target = folder + FileName(file, owner, number);
             _taken.Add(target);
-            _decisions[file.Id] = new PlanDecision(file.Id, target, status, match?.Entry.Id, label?.Name);
+            _decisions[file.Id] = new PlanDecision(file.Id, target, status, match?.Entry.Id, label?.Name ?? (match is null && owner.Date is not null ? owner.Place : null));
         }
     }
 
     // A name entered for the folder wins, then the calendar, then the folder name itself.
+    // The place comes last.
     private (EventMatch? Match, FolderLabel? Label) FindName(PlanInput file)
     {
         if (file.Date is not { } date)
@@ -140,7 +144,7 @@ public sealed class PlanBuilder
 
         var day = DateOnly.FromDateTime(date);
         var folder = entry is not null ? EventNaming.Folder(entry)
-            : label is null ? EventNaming.Folder(day, day)
+            : label is null ? EventNaming.Folder(day, day, file.Place ?? string.Empty)
             : label is { FirstDay: { } first, LastDay: { } last } && first <= day && day <= last
                 ? EventNaming.Folder(first, last, label.Name)
             : EventNaming.Folder(day, day, label.Name);

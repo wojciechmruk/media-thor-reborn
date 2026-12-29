@@ -3,6 +3,7 @@ using PhotoChronicles.Core;
 using PhotoChronicles.Core.Abstractions;
 using PhotoChronicles.Core.Metadata;
 using PhotoChronicles.Core.Models;
+using PhotoChronicles.Core.Places;
 using PhotoChronicles.Core.Planning;
 using PhotoChronicles.TestMedia;
 
@@ -69,6 +70,29 @@ public sealed class PlanTests : DatabaseTest
             var item = (await Plan.GetPlanAsync(_source)).Single();
             Assert.Equal((name, target), (item.EventName, item.TargetPath));
         }
+    }
+
+    [Fact]
+    public async Task Rebuild_KnownPlace_NamesPhotosWithoutBetterName()
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_source, "02")).FullName;
+        TestMediaWriter.Write(_source, Case("gps/north-east.jpg"));
+        File.Move(Path.Combine(_source, "gps", "north-east.jpg"), Path.Combine(folder, "a.jpg"));
+        File.WriteAllText(Path.Combine(folder, "IMG_20250801_180000.jpg"), "no position, the same day");
+        await ScanAndPlanAsync();
+        var point = (await Plan.GetPlanAsync(_source)).Select(item => item.Location).OfType<GeoPoint>().Single();
+        var places = _services.GetRequiredService<IPlaceRepository>();
+
+        await places.SaveAsync(new KnownPlace(PlaceBook.Blur(point), "Łomianki", "pl", "test"));
+        await places.SaveAsync(new KnownPlace(PlaceBook.Blur(point), "Śródmieście", "pl", KnownPlace.ManualSource));
+        await ScanAndPlanAsync();
+
+        Assert.Single(await places.GetAsync());
+        Assert.All(await Plan.GetPlanAsync(_source), item =>
+        {
+            Assert.Equal("Śródmieście", item.EventName);
+            Assert.StartsWith("2025/08/2025-08-01_Srodmiescie/", item.TargetPath);
+        });
     }
 
     [Fact]
