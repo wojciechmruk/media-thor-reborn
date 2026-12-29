@@ -8,9 +8,21 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Photino.Blazor" Version="4.*" />
+  <!-- Photino 4 needs GLIBC 2.38 and WebKitGTK 4.1 (Ubuntu 24.04 or later). Older systems have WebKitGTK 4.0,
+       which works with Photino 3.2. Choose explicitly with -p:PhotinoGeneration=3 or 4. -->
+  <PropertyGroup Condition="'$(PhotinoGeneration)' == ''">
+    <PhotinoGeneration>4</PhotinoGeneration>
+    <PhotinoGeneration Condition="$([MSBuild]::IsOSPlatform('Linux')) And Exists('/usr/lib/x86_64-linux-gnu/libwebkit2gtk-4.0.so.37') And !Exists('/usr/lib/x86_64-linux-gnu/libwebkit2gtk-4.1.so.0')">3</PhotinoGeneration>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(PhotinoGeneration)' == '4'">
+    <PackageReference Include="Photino.Blazor" Version="4.0.13" />
     <PackageReference Include="Photino.Native" Version="4.0.22" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(PhotinoGeneration)' == '3'">
+    <PackageReference Include="Photino.Blazor" Version="3.2.0" />
+    <PackageReference Include="Photino.Native" Version="3.2.3" />
   </ItemGroup>
 
   <ItemGroup>

@@ -33,6 +33,7 @@ else
 var app = builder.Build();
 
 app.MainWindow
+    .SetLogVerbosity(0)
     .SetTitle("PhotoChronicles")
     .SetSize(1440, 900)
     .SetUseOsDefaultSize(false)
