@@ -12,6 +12,9 @@ public enum DateSource
     FolderName,
     FileCreated,
     FileModified,
+
+    /// <summary>Entered by the user; never found by a reader.</summary>
+    Manual,
 }
 
 /// <summary>A date found for a file, in local time without a zone.</summary>

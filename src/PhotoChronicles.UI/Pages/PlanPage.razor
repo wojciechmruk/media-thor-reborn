@@ -1,6 +1,6 @@
 @page "/"
 @inject PlanState Plan
-@inject IPlanRepository Repository
+@inject IThumbnailStore Thumbnails
 @implements IDisposable
 
 <div class="plan-page">
@@ -11,10 +11,19 @@
 
         <PlanTable Items="Plan.Visible" SelectedId="Plan.SelectedId"
                    OnSelect="id => Plan.Select(id)"
-                   OnToggle="args => Plan.SetIncluded(args.Id, args.Included)" />
+                   OnToggle="args => Plan.SetIncludedAsync(args.Id, args.Included)" />
 
         <p class="footnote">
             @L["Plan_Footnote", Plan.Visible.Count, Plan.Items.Count]
+            @if (Thumbnails.Folder is { } folder)
+            {
+                <span title="@folder">· @L["Thumbnails_Info"]</span>
+                <button class="link-button" @onclick="ClearThumbnailsAsync">@L["Thumbnails_Clear"]</button>
+            }
+            @if (_clearedThumbnails is { } count)
+            {
+                <span role="status">@L["Thumbnails_Cleared", count]</span>
+            }
         </p>
     </section>
 
@@ -25,13 +34,16 @@
 </div>
 
 @code {
-    protected override async Task OnInitializedAsync()
-    {
-        Plan.Changed += StateHasChanged;
-        await Plan.LoadAsync(Repository);
-    }
+    private int? _clearedThumbnails;
 
-    public void Dispose() => Plan.Changed -= StateHasChanged;
+    // The top bar loads the plan, because it is present on every page.
+    protected override void OnInitialized() => Plan.Changed += Refresh;
+
+    public void Dispose() => Plan.Changed -= Refresh;
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    private async Task ClearThumbnailsAsync() => _clearedThumbnails = await Thumbnails.ClearAsync();
 
     private bool ShowWarning =>
         FirstMultiLocation is not null && Plan.Filter is PlanFilter.All or PlanFilter.MultipleLocationsInDay;

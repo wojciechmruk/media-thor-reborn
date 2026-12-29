@@ -1,8 +1,8 @@
-<div class="table-card">
+<div class="table-card table-card--scroll">
     <table class="plan-table">
         <thead>
             <tr>
-                <th class="col-check"><input type="checkbox" aria-label="@L["Plan_SelectAll"]" disabled /></th>
+                <th class="col-check"></th>
                 <th class="col-thumb">@L["Plan_Preview"]</th>
                 <th>@L["Plan_FileDevice"]</th>
                 <th>@L["Plan_DateSource"]</th>
@@ -12,27 +12,26 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in Items)
-            {
-                <tr class="@RowClass(item)">
+            <Virtualize Items="Rows" Context="item" ItemSize="RowHeight" SpacerElement="tr">
+                <tr @key="item.Id" class="@RowClass(item)">
                     <td class="col-check">
                         <input type="checkbox" aria-label="@L["Plan_Include"]" checked="@item.IncludedInPlan"
                                @onchange="e => OnToggle.InvokeAsync((item.Id, Convert.ToBoolean(e.Value)))" />
                     </td>
-                    <td class="col-thumb"><Thumbnail Kind="item.Kind" Hash="item.Hash" /></td>
+                    <td class="col-thumb"><Thumbnail Item="item" /></td>
                     <td>
                         <button class="link-button mono" @onclick="() => OnSelect.InvokeAsync(item.Id)">@item.FileName</button>
                         <div class="muted small">@item.DeviceAlias</div>
                     </td>
                     <td class="nowrap">
                         @Formatting.DateAndTime(item.Date)
-                        <div class="muted small">@item.DateSource</div>
+                        <div class="muted small">@(item.DateSource is { } source ? L[$"DateSource_{source}"] : L["None"])</div>
                     </td>
                     <td class="nowrap">@item.EventName</td>
-                    <td class="mono small target">@(string.IsNullOrEmpty(item.TargetPath) ? L["Plan_Skipped"] : item.TargetPath)</td>
+                    <td class="mono small target" title="@item.TargetPath">@(string.IsNullOrEmpty(item.TargetPath) ? L["Plan_Skipped"] : item.TargetPath)</td>
                     <td class="col-status"><StatusBadge Status="item.Status" /></td>
                 </tr>
-            }
+            </Virtualize>
         </tbody>
     </table>
     @if (Items.Count == 0)
@@ -42,6 +41,11 @@
 </div>
 
 @code {
+    // Only visible rows are rendered, so the height must match .plan-table tbody tr in app.css.
+    private const float RowHeight = 58;
+
+    private ICollection<PlanItem> Rows => Items as ICollection<PlanItem> ?? Items.ToList();
+
     [Parameter, EditorRequired]
     public IReadOnlyList<PlanItem> Items { get; set; } = [];
 

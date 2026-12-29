@@ -71,7 +71,7 @@ public sealed class RepositoryTests : DatabaseTest
                    ('/a.thm', 'a.thm', 'companion', 5, 1, NULL, NULL, NULL, NULL, NULL, 'ok');
             """);
 
-        var item = Assert.Single(await new SqlitePlanRepository(Database).GetPlanAsync());
+        var item = Assert.Single(await new SqlitePlanRepository(Database).GetPlanAsync("/"));
 
         Assert.Equal(new DateTimeOffset(2026, 12, 27, 16, 40, 0, TimeSpan.Zero), item.Date);
         Assert.Equal("Malta · Wakacje", item.EventName);

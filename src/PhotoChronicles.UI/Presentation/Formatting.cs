@@ -1,4 +1,5 @@
 using System.Globalization;
+using PhotoChronicles.Core.Metadata;
 
 namespace PhotoChronicles.UI.Presentation;
 
@@ -18,6 +19,10 @@ public static class Formatting
 
     public static string DateAndTime(DateTimeOffset? value) =>
         value is { } date ? date.ToString("dd.MM.yyyy HH:mm", CultureInfo.CurrentCulture) : "—";
+
+    /// <summary>A date found in a file; without a time when only the day is known.</summary>
+    public static string Candidate(DateCandidate date) =>
+        date.Value.ToString(date.HasTime ? "dd.MM.yyyy HH:mm:ss" : "dd.MM.yyyy", CultureInfo.CurrentCulture);
 
     public static string Offset(TimeSpan offset)
     {

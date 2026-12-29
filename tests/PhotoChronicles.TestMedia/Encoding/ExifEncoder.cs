@@ -11,6 +11,7 @@ public static class ExifEncoder
     private enum FieldType : ushort
     {
         Ascii = 2,
+        Short = 3,
         Long = 4,
         Rational = 5,
     }
@@ -53,6 +54,7 @@ public static class ExifEncoder
     private static List<Field> MainFields(ExifData exif, int exifStart, int gpsStart, bool hasGps) => Present(
         Text(0x010F, exif.Make),
         Text(0x0110, exif.Model),
+        exif.Orientation is { } orientation ? new Field(0x0112, FieldType.Short, 1, UInt16(orientation)) : null,
         Text(0x0132, exif.Modified),
         Number(0x8769, (uint)exifStart),
         hasGps ? Number(0x8825, (uint)gpsStart) : null);

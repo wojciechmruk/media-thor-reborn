@@ -1,4 +1,5 @@
 @inject WorkspaceState Workspace
+@inject LibraryState Library
 @inject PlanState Plan
 @implements IDisposable
 
@@ -24,27 +25,30 @@
         <span class="counter counter--warn"><b>@Plan.WarningCount</b> @L["Counter_Warnings"]</span>
     </div>
 
-    <button class="button button--primary" disabled title="@L["DryRun_ComingSoon"]">
+    <button class="button button--primary" disabled="@(!Library.CanScan)" @onclick="Library.ScanAsync">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>
-        @L["DryRun_Run"]
+        @L["Scan_Start"]
     </button>
 </header>
+<ScanPanel />
 
 @code {
     protected override async Task OnInitializedAsync()
     {
         Workspace.Changed += Refresh;
         Plan.Changed += Refresh;
-        await Workspace.LoadAsync();
+        Library.Changed += Refresh;
+        await Library.LoadAsync();
     }
 
     public void Dispose()
     {
         Workspace.Changed -= Refresh;
         Plan.Changed -= Refresh;
+        Library.Changed -= Refresh;
     }
 
-    // Folder checks run in the background, so the event may come from another thread.
+    // Folder checks and scans run in the background, so the event may come from another thread.
     private void Refresh() => InvokeAsync(StateHasChanged);
 
     private string ActiveClass(OperationMode mode) => Workspace.Mode == mode ? "segmented__item--active" : string.Empty;

@@ -1,3 +1,5 @@
+using PhotoChronicles.Core.Metadata;
+
 namespace PhotoChronicles.Core.Models;
 
 /// <summary>A single file in the Dry-Run view.</summary>
@@ -9,7 +11,7 @@ public sealed record PlanItem(
     long SizeBytes,
     string Hash,
     DateTimeOffset? Date,
-    string DateSource,
+    DateSource? DateSource,
     string DeviceAlias,
     string DeviceModel,
     string EventName,
@@ -17,4 +19,6 @@ public sealed record PlanItem(
     PlanStatus Status,
     bool IncludedInPlan,
     GeoPoint? Location,
-    TimeSpan ClockOffset);
+    TimeSpan ClockOffset,
+    int? Width = null,
+    int? Height = null);

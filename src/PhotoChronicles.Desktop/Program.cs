@@ -3,6 +3,7 @@ using Photino.Blazor;
 using PhotoChronicles.Core;
 using PhotoChronicles.Data;
 using PhotoChronicles.Desktop;
+using PhotoChronicles.Media;
 using PhotoChronicles.UI;
 using PhotoChronicles.UI.Folders;
 using PhotoChronicles.UI.Localization;
@@ -20,7 +21,11 @@ if (SampleData.IsRequested)
 }
 else
 {
-    builder.Services.AddPhotoChroniclesCore().AddPhotoChroniclesData(Database.ResolvePath());
+    var databasePath = Database.ResolvePath();
+    builder.Services
+        .AddPhotoChroniclesCore()
+        .AddPhotoChroniclesData(databasePath)
+        .AddPhotoChroniclesMedia(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(databasePath))!, "thumbnails"));
 }
 
 var app = builder.Build();

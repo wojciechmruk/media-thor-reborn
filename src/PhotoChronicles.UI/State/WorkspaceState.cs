@@ -24,7 +24,7 @@ public sealed class WorkspaceState(IFolderChecker checker, IRecentFolderReposito
     private readonly Dictionary<FolderRole, FolderSelection> _folders =
         Enum.GetValues<FolderRole>().ToDictionary(role => role, _ => FolderSelection.Empty);
 
-    private bool _isLoaded;
+    private Task? _loading;
 
     public OperationMode Mode { get; private set; } = OperationMode.Copy;
 
@@ -35,23 +35,8 @@ public sealed class WorkspaceState(IFolderChecker checker, IRecentFolderReposito
 
     public FolderSelection Folder(FolderRole role) => _folders[role];
 
-    /// <summary>Restores the folders used last time. Later calls do nothing.</summary>
-    public async Task LoadAsync()
-    {
-        if (_isLoaded)
-        {
-            return;
-        }
-
-        _isLoaded = true;
-        foreach (var role in _folders.Keys)
-        {
-            var recent = await recentFolders.GetAsync(role);
-            _folders[role] = new FolderSelection(recent.FirstOrDefault() ?? string.Empty, null, recent);
-        }
-
-        await CheckAllAsync();
-    }
+    /// <summary>Restores the folders used last time. All callers wait for the same single load.</summary>
+    public Task LoadAsync() => _loading ??= LoadRecentAsync();
 
     public async Task SetFolderAsync(FolderRole role, string? input)
     {
@@ -72,6 +57,17 @@ public sealed class WorkspaceState(IFolderChecker checker, IRecentFolderReposito
     {
         Mode = mode;
         Changed?.Invoke();
+    }
+
+    private async Task LoadRecentAsync()
+    {
+        foreach (var role in _folders.Keys)
+        {
+            var recent = await recentFolders.GetAsync(role);
+            _folders[role] = new FolderSelection(recent.FirstOrDefault() ?? string.Empty, null, recent);
+        }
+
+        await CheckAllAsync();
     }
 
     // Both are checked, because changing one folder can create or remove an overlap with the other.

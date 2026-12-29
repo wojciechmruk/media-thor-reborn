@@ -51,7 +51,8 @@ internal static class EnumText
         (DateSource.FileName, "file_name"),
         (DateSource.FolderName, "folder_name"),
         (DateSource.FileCreated, "fs_created"),
-        (DateSource.FileModified, "fs_modified"));
+        (DateSource.FileModified, "fs_modified"),
+        (DateSource.Manual, "manual"));
 
     public static readonly EnumText<ScanStatus> Scan = new(
         (ScanStatus.Running, "running"),

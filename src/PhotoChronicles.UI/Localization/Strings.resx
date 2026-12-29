@@ -28,12 +28,10 @@
   <data name="Details_Hash" xml:space="preserve"><value>Hash</value></data>
   <data name="Details_Label" xml:space="preserve"><value>Szczegóły pliku</value></data>
   <data name="Details_Path" xml:space="preserve"><value>Ścieżka</value></data>
-  <data name="Details_PhotoPreview" xml:space="preserve"><value>Podgląd zdjęcia</value></data>
   <data name="Details_RawDate" xml:space="preserve"><value>Data surowa</value></data>
   <data name="Details_Size" xml:space="preserve"><value>Rozmiar</value></data>
-  <data name="Details_TargetPath" xml:space="preserve"><value>Ścieżka docelowa (możesz nadpisać)</value></data>
+  <data name="Details_TargetPath" xml:space="preserve"><value>Ścieżka docelowa</value></data>
   <data name="Details_Title" xml:space="preserve"><value>Szczegóły</value></data>
-  <data name="Details_VideoFrame" xml:space="preserve"><value>Klatka wideo (FFmpeg)</value></data>
   <data name="DeviceCategory_ActionCamera" xml:space="preserve"><value>GoPro</value></data>
   <data name="DeviceCategory_Camera" xml:space="preserve"><value>Aparat</value></data>
   <data name="DeviceCategory_Drone" xml:space="preserve"><value>Dron</value></data>
@@ -53,8 +51,6 @@
   <data name="Devices_SingleFolder" xml:space="preserve"><value>Jeden folder + alias w nazwie</value></data>
   <data name="Devices_Subfolders" xml:space="preserve"><value>Podfoldery urządzeń</value></data>
   <data name="Devices_Title" xml:space="preserve"><value>Urządzenia</value></data>
-  <data name="DryRun_ComingSoon" xml:space="preserve"><value>Dry-Run pojawi się później</value></data>
-  <data name="DryRun_Run" xml:space="preserve"><value>Uruchom Dry-Run</value></data>
   <data name="Edit" xml:space="preserve"><value>Edytuj</value></data>
   <data name="Editor_ConfirmDelete" xml:space="preserve"><value>Na pewno usunąć? Kliknij jeszcze raz</value></data>
   <data name="Editor_Delete" xml:space="preserve"><value>Usuń</value></data>
@@ -84,6 +80,30 @@
   <data name="FolderProblem_NotReadable" xml:space="preserve"><value>Brak dostępu do folderu</value></data>
   <data name="FolderProblem_NotWritable" xml:space="preserve"><value>W tym folderze nie da się zapisywać</value></data>
   <data name="FolderProblem_Overlapping" xml:space="preserve"><value>Źródło i cel nie mogą leżeć jeden w drugim</value></data>
+  <data name="DateSource_ExifOriginal" xml:space="preserve"><value>EXIF: zrobienie zdjęcia</value></data>
+  <data name="DateSource_ExifDigitized" xml:space="preserve"><value>EXIF: digitalizacja</value></data>
+  <data name="DateSource_ExifModified" xml:space="preserve"><value>EXIF: modyfikacja</value></data>
+  <data name="DateSource_VideoCreated" xml:space="preserve"><value>Data z filmu</value></data>
+  <data name="DateSource_FileName" xml:space="preserve"><value>Nazwa pliku</value></data>
+  <data name="DateSource_FolderName" xml:space="preserve"><value>Nazwa folderu</value></data>
+  <data name="DateSource_FileCreated" xml:space="preserve"><value>Utworzenie pliku</value></data>
+  <data name="DateSource_FileModified" xml:space="preserve"><value>Zapis pliku</value></data>
+  <data name="DateSource_Manual" xml:space="preserve"><value>Ręcznie</value></data>
+  <data name="Dates_Title" xml:space="preserve"><value>Znalezione daty</value></data>
+  <data name="Dates_Manual" xml:space="preserve"><value>Ustaw datę ręcznie</value></data>
+  <data name="Dates_Save" xml:space="preserve"><value>Zapisz datę</value></data>
+  <data name="Dates_Restore" xml:space="preserve"><value>Przywróć automatyczną</value></data>
+  <data name="Details_Dimensions" xml:space="preserve"><value>Wymiary</value></data>
+  <data name="Scan_Start" xml:space="preserve"><value>Wczytaj</value></data>
+  <data name="Scan_Cancel" xml:space="preserve"><value>Przerwij</value></data>
+  <data name="Scan_Searching" xml:space="preserve"><value>Szukam plików…</value></data>
+  <data name="Scan_Progress" xml:space="preserve"><value>Wczytano {0} z {1}</value></data>
+  <data name="Scan_Done" xml:space="preserve"><value>Gotowe: {0} plików, nowe lub zmienione: {1}, bez zmian: {2}, błędy: {3}</value></data>
+  <data name="Scan_Failed" xml:space="preserve"><value>Wczytywanie nie powiodło się: {0}</value></data>
+  <data name="Scan_UnreadableFolders" xml:space="preserve"><value>Foldery bez dostępu: {0}</value></data>
+  <data name="Thumbnails_Info" xml:space="preserve"><value>miniatury są w osobnym folderze</value></data>
+  <data name="Thumbnails_Clear" xml:space="preserve"><value>Wyczyść miniatury</value></data>
+  <data name="Thumbnails_Cleared" xml:space="preserve"><value>Usunięto: {0}</value></data>
   <data name="OperationMode" xml:space="preserve"><value>Tryb operacji</value></data>
   <data name="OperationMode_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="OperationMode_Move" xml:space="preserve"><value>Move</value></data>
@@ -102,10 +122,9 @@
   <data name="Plan_Empty" xml:space="preserve"><value>Brak plików. Pojawią się tu po pierwszym skanie folderu.</value></data>
   <data name="Plan_Event" xml:space="preserve"><value>Wydarzenie</value></data>
   <data name="Plan_FileDevice" xml:space="preserve"><value>Plik · urządzenie</value></data>
-  <data name="Plan_Footnote" xml:space="preserve"><value>Pokazano {0} z {1} · miniatury z cache po hashu (%TEMP%)</value></data>
+  <data name="Plan_Footnote" xml:space="preserve"><value>Pokazano {0} z {1}</value></data>
   <data name="Plan_Include" xml:space="preserve"><value>Uwzględnij w planie</value></data>
   <data name="Plan_Preview" xml:space="preserve"><value>Podgląd</value></data>
-  <data name="Plan_SelectAll" xml:space="preserve"><value>Zaznacz wszystkie</value></data>
   <data name="Plan_Skipped" xml:space="preserve"><value>— pominięty —</value></data>
   <data name="Plan_Status" xml:space="preserve"><value>Status</value></data>
   <data name="Plan_TargetPath" xml:space="preserve"><value>Ścieżka docelowa</value></data>

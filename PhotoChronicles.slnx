@@ -3,12 +3,14 @@
     <Project Path="src/PhotoChronicles.Core/PhotoChronicles.Core.csproj" />
     <Project Path="src/PhotoChronicles.Data/PhotoChronicles.Data.csproj" />
     <Project Path="src/PhotoChronicles.Desktop/PhotoChronicles.Desktop.csproj" />
+    <Project Path="src/PhotoChronicles.Media/PhotoChronicles.Media.csproj" />
     <Project Path="src/PhotoChronicles.Preview/PhotoChronicles.Preview.csproj" />
     <Project Path="src/PhotoChronicles.UI/PhotoChronicles.UI.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PhotoChronicles.Core.Tests/PhotoChronicles.Core.Tests.csproj" />
     <Project Path="tests/PhotoChronicles.Data.Tests/PhotoChronicles.Data.Tests.csproj" />
+    <Project Path="tests/PhotoChronicles.Media.Tests/PhotoChronicles.Media.Tests.csproj" />
     <Project Path="tests/PhotoChronicles.TestMedia/PhotoChronicles.TestMedia.csproj" />
     <Project Path="tests/PhotoChronicles.UI.Tests/PhotoChronicles.UI.Tests.csproj" />
   </Folder>

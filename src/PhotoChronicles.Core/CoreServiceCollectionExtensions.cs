@@ -4,13 +4,14 @@ using PhotoChronicles.Core.Folders;
 using PhotoChronicles.Core.Hashing;
 using PhotoChronicles.Core.Metadata;
 using PhotoChronicles.Core.Metadata.Sources;
+using PhotoChronicles.Core.Planning;
 using PhotoChronicles.Core.Scanning;
 
 namespace PhotoChronicles.Core;
 
 public static class CoreServiceCollectionExtensions
 {
-    /// <summary>Registers folder checks, scanning and metadata reading. Repositories come from the data project.</summary>
+    /// <summary>Registers folder checks, scanning, metadata reading and planning. Repositories come from the data project.</summary>
     public static IServiceCollection AddPhotoChroniclesCore(this IServiceCollection services) =>
         services
             .AddSingleton(TimeProvider.System)
@@ -23,5 +24,6 @@ public static class CoreServiceCollectionExtensions
             .AddSingleton<IFolderChecker, FolderChecker>()
             .AddSingleton<IFileDiscovery, FileDiscovery>()
             .AddSingleton<IFileHasher, Sha256FileHasher>()
-            .AddSingleton<FolderScanner>();
+            .AddSingleton<IFolderScanner, FolderScanner>()
+            .AddSingleton<IPlanner, Planner>();
 }

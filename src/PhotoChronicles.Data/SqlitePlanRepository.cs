@@ -2,19 +2,30 @@ using System.Globalization;
 using Microsoft.Data.Sqlite;
 using PhotoChronicles.Core.Abstractions;
 using PhotoChronicles.Core.Calendar;
+using PhotoChronicles.Core.Metadata;
 using PhotoChronicles.Core.Models;
+using PhotoChronicles.Core.Planning;
+using PhotoChronicles.Core.Scanning;
 
 namespace PhotoChronicles.Data;
 
 public sealed class SqlitePlanRepository(Database database) : SqliteRepository(database), IPlanRepository
 {
-    public Task<IReadOnlyList<PlanItem>> GetPlanAsync(CancellationToken cancellationToken = default) =>
-        QueryAsync(
-            """
+    // A date entered by the user is already correct, so the clock offset of the device does not apply to it.
+    private const string ClockOffset = """
+        CASE WHEN f.date_is_manual = 1 THEN 0 ELSE coalesce(d.clock_offset_seconds, 0) END AS clock_offset_seconds
+        """;
+
+    public async Task<IReadOnlyList<PlanItem>> GetPlanAsync(
+        string sourceRoot,
+        CancellationToken cancellationToken = default)
+    {
+        var items = await QueryAsync(
+            $"""
             SELECT f.id, f.file_name, f.path, f.kind, f.size_bytes, f.sha256, f.date_best, f.date_best_source,
-                   f.device_model, f.latitude, f.longitude, f.plan_status, f.is_included,
+                   f.device_model, f.latitude, f.longitude, f.plan_status, f.is_included, f.width, f.height,
                    coalesce(f.target_path_override, f.target_path) AS target_path,
-                   d.alias, coalesce(d.clock_offset_seconds, 0) AS clock_offset_seconds,
+                   d.alias, {ClockOffset},
                    e.title, e.location
             FROM files f
             LEFT JOIN device_profiles d ON d.id = f.device_profile_id
@@ -25,9 +36,81 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
             Map,
             cancellationToken);
 
+        // Filtered here, because path case sensitivity depends on the operating system.
+        return items.Where(item => PathRules.IsUnder(item.SourcePath, sourceRoot)).ToList();
+    }
+
+    public async Task<IReadOnlyList<PlanInput>> GetInputsAsync(
+        string sourceRoot,
+        CancellationToken cancellationToken = default)
+    {
+        var rows = await QueryAsync(
+            $"""
+            SELECT f.id, f.path, f.file_name, f.date_best, f.companion_of_id, {ClockOffset}
+            FROM files f
+            LEFT JOIN device_profiles d ON d.id = f.device_profile_id
+            WHERE f.state = 'present' AND f.sha256 IS NOT NULL
+            ORDER BY f.path
+            """,
+            reader => (
+                Path: reader.Text("path"),
+                Input: new PlanInput(
+                    reader.Integer("id"),
+                    reader.Text("file_name"),
+                    (ParseDate(reader.TextOrNull("date_best")) + ReadClockOffset(reader))?.DateTime,
+                    reader.IntegerOrNull("companion_of_id"))),
+            cancellationToken);
+
+        return rows.Where(row => PathRules.IsUnder(row.Path, sourceRoot)).Select(row => row.Input).ToList();
+    }
+
+    public Task SaveAsync(IReadOnlyCollection<PlanDecision> decisions, CancellationToken cancellationToken = default) =>
+        InTransactionAsync(
+            async transaction =>
+            {
+                foreach (var decision in decisions)
+                {
+                    await transaction.ExecuteAsync(
+                        """
+                        UPDATE files SET target_path = $target, plan_status = $status
+                        WHERE id = $id AND (target_path IS NOT $target OR plan_status IS NOT $status)
+                        """,
+                        ("$id", decision.Id),
+                        ("$target", decision.TargetPath),
+                        ("$status", EnumText.Status.ToText(decision.Status)));
+                }
+            },
+            cancellationToken);
+
+    public Task SetIncludedAsync(long fileId, bool isIncluded, CancellationToken cancellationToken = default) =>
+        ExecuteAsync(
+            "UPDATE files SET is_included = $included WHERE id = $id",
+            cancellationToken,
+            ("$included", isIncluded ? 1 : 0),
+            ("$id", fileId));
+
+    public Task<IReadOnlyList<DateCandidate>> GetDatesAsync(long fileId, CancellationToken cancellationToken = default) =>
+        QueryAsync(
+            "SELECT source, value, has_time FROM file_dates WHERE file_id = $id ORDER BY value, source",
+            reader => new DateCandidate(
+                EnumText.Date.ToValue(reader.Text("source")),
+                DateTime.Parse(reader.Text("value"), CultureInfo.InvariantCulture),
+                reader.Integer("has_time") == 1),
+            cancellationToken,
+            ("$id", fileId));
+
+    public Task SetDateAsync(long fileId, DateCandidate? date, CancellationToken cancellationToken = default) =>
+        ExecuteAsync(
+            "UPDATE files SET date_best = $date, date_best_source = $source, date_is_manual = $manual WHERE id = $id",
+            cancellationToken,
+            ("$date", date is null ? null : DateColumn.ToText(date.Value)),
+            ("$source", date is null ? null : EnumText.Date.ToText(date.Source)),
+            ("$manual", date?.Source == DateSource.Manual ? 1 : 0),
+            ("$id", fileId));
+
     private static PlanItem Map(SqliteDataReader reader)
     {
-        var clockOffset = TimeSpan.FromSeconds(reader.Integer("clock_offset_seconds"));
+        var clockOffset = ReadClockOffset(reader);
 
         return new PlanItem(
             reader.Integer("id"),
@@ -37,7 +120,7 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
             reader.Integer("size_bytes"),
             reader.Text("sha256"),
             ParseDate(reader.TextOrNull("date_best")) + clockOffset,
-            reader.Text("date_best_source"),
+            reader.TextOrNull("date_best_source") is { } source ? EnumText.Date.ToValue(source) : null,
             reader.Text("alias"),
             reader.Text("device_model"),
             EventNaming.DisplayName(reader.TextOrNull("location"), reader.TextOrNull("title")),
@@ -47,8 +130,13 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
             reader.RealOrNull("latitude") is { } latitude && reader.RealOrNull("longitude") is { } longitude
                 ? new GeoPoint(latitude, longitude)
                 : null,
-            clockOffset);
+            clockOffset,
+            (int?)reader.IntegerOrNull("width"),
+            (int?)reader.IntegerOrNull("height"));
     }
+
+    private static TimeSpan ReadClockOffset(SqliteDataReader reader) =>
+        TimeSpan.FromSeconds(reader.Integer("clock_offset_seconds"));
 
     // The database keeps camera-local time without a zone, so the zero offset here carries no meaning.
     private static DateTimeOffset? ParseDate(string? text) =>

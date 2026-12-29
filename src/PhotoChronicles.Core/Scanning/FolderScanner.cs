@@ -11,7 +11,7 @@ public sealed class FolderScanner(
     IFileDiscovery discovery,
     IFileHasher hasher,
     IMetadataReader metadataReader,
-    IScanRepository repository)
+    IScanRepository repository) : IFolderScanner
 {
     /// <summary>Raise when metadata reading improves, so that known files are read again.</summary>
     public const int MetadataVersion = 1;

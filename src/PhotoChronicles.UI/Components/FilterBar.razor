@@ -13,12 +13,14 @@
 
     <label class="search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-        <input type="search" placeholder="@L["Search_Placeholder"]" aria-label="@L["Search"]" />
+        <input type="search" value="@Plan.Search" @oninput="e => Plan.SetSearch(e.Value?.ToString())" placeholder="@L["Search_Placeholder"]" aria-label="@L["Search"]" />
     </label>
 </div>
 
 @code {
-    protected override void OnInitialized() => Plan.Changed += StateHasChanged;
+    protected override void OnInitialized() => Plan.Changed += Refresh;
 
-    public void Dispose() => Plan.Changed -= StateHasChanged;
+    public void Dispose() => Plan.Changed -= Refresh;
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
 }

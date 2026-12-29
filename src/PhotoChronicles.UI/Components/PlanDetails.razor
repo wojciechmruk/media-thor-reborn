@@ -6,25 +6,26 @@
         </button>
     </div>
 
-    <div class="details__preview" style="background: @ThumbnailColor.FromHash(Item.Hash)">
-        @(Item.Kind == MediaKind.Video ? L["Details_VideoFrame"] : L["Details_PhotoPreview"])
-    </div>
+    <Thumbnail Item="Item" CssClass="thumb--large" />
 
     <div class="details__name mono">@Item.FileName</div>
 
     <dl class="meta-grid">
         <dt>@L["Details_Path"]</dt><dd class="mono">@Item.SourcePath</dd>
         <dt>@L["Details_Size"]</dt><dd>@Formatting.Size(Item.SizeBytes)</dd>
+        <dt>@L["Details_Dimensions"]</dt><dd>@(Item is { Width: { } width, Height: { } height } ? $"{width} × {height}" : L["None"])</dd>
         <dt>@L["Details_Hash"]</dt><dd class="mono">@Item.Hash</dd>
         <dt>@L["Details_RawDate"]</dt><dd>@Formatting.DateAndTime(RawDate)</dd>
         <dt>@L["Details_CorrectedDate"]</dt><dd>@Formatting.DateAndTime(Item.Date) <span class="accent">@Formatting.Offset(Item.ClockOffset)</span></dd>
-        <dt>@L["Details_Device"]</dt><dd>@Item.DeviceModel → <b>@Item.DeviceAlias</b></dd>
+        <dt>@L["Details_Device"]</dt><dd>@DeviceText</dd>
         <dt>@L["Details_Gps"]</dt><dd class="mono">@(Item.Location?.ToString() ?? L["None"])</dd>
     </dl>
 
+    <DateEditor Item="Item" />
+
     <div class="details__target">
         <label class="field-label" for="target-path">@L["Details_TargetPath"]</label>
-        <input id="target-path" class="field-input mono" value="@Item.TargetPath" />
+        <input id="target-path" class="field-input mono" value="@Item.TargetPath" readonly />
         <button class="button button--outline button--block" disabled title="@L["ComingSoon_Calendar"]">
             @L["Details_CreateEvent"]
         </button>
@@ -37,6 +38,9 @@
 
     [Parameter]
     public EventCallback OnClose { get; set; }
+
+    private string DeviceText => string.Join(
+        " → ", new[] { Item.DeviceModel, Item.DeviceAlias }.Where(text => text.Length > 0).DefaultIfEmpty(L["None"]));
 
     private DateTimeOffset? RawDate => Item.Date is { } date ? date - Item.ClockOffset : null;
 }

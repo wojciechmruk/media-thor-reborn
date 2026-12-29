@@ -1,5 +1,12 @@
-<div class="thumb" style="background: @ThumbnailColor.FromHash(Hash)" aria-hidden="true">
-    @if (Kind == MediaKind.Video)
+@inject IThumbnailStore Store
+@implements IDisposable
+
+<div class="thumb @CssClass" style="background: @ThumbnailColor.FromHash(Item.Hash)" aria-hidden="true">
+    @if (_image is not null)
+    {
+        <img class="thumb__image" src="@_image" alt="" />
+    }
+    else if (Item.Kind == MediaKind.Video)
     {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z" /></svg>
     }
@@ -10,9 +17,44 @@
 </div>
 
 @code {
-    [Parameter, EditorRequired]
-    public MediaKind Kind { get; set; }
+    private readonly CancellationTokenSource _disposed = new();
+    private string? _hash;
+    private string? _image;
 
     [Parameter, EditorRequired]
-    public string Hash { get; set; } = string.Empty;
+    public PlanItem Item { get; set; } = null!;
+
+    [Parameter]
+    public string CssClass { get; set; } = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_hash == Item.Hash)
+        {
+            return;
+        }
+
+        var hash = Item.Hash;
+        (_hash, _image) = (hash, null);
+        try
+        {
+            var bytes = await Store.GetAsync(new ThumbnailRequest(Item.SourcePath, hash, Item.Kind), _disposed.Token);
+
+            // Another file may have been shown in the meantime.
+            if (_hash == hash && bytes is not null)
+            {
+                _image = $"data:image/jpeg;base64,{Convert.ToBase64String(bytes)}";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The row was scrolled away before its picture was ready.
+        }
+    }
+
+    public void Dispose()
+    {
+        _disposed.Cancel();
+        _disposed.Dispose();
+    }
 }

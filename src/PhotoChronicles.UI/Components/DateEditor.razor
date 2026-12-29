@@ -1,0 +1,50 @@
+@inject IPlanRepository Repository
+@inject LibraryState Library
+
+<div class="date-editor">
+    <span class="field-label">@L["Dates_Title"]</span>
+    <ul class="date-list">
+        @foreach (var date in _dates)
+        {
+            <li class="@(date.Source == Item.DateSource ? "accent" : "")">
+                <span>@L[$"DateSource_{date.Source}"]</span>
+                <span class="mono">@Formatting.Candidate(date)</span>
+            </li>
+        }
+    </ul>
+    <label class="field-label">
+        @L["Dates_Manual"]
+        <input class="field-input" type="datetime-local" step="1" @bind="_manual" />
+    </label>
+    <div class="date-editor__actions">
+        <button class="button button--outline button--small" disabled="@(_manual is null)" @onclick="SaveAsync">@L["Dates_Save"]</button>
+        @if (Item.DateSource == DateSource.Manual)
+        {
+            <button class="button button--ghost button--small" @onclick="() => Library.RestoreDateAsync(Item.Id)">@L["Dates_Restore"]</button>
+        }
+    </div>
+</div>
+
+@code {
+    private IReadOnlyList<DateCandidate> _dates = [];
+    private DateTime? _manual;
+    private (long, DateTimeOffset?)? _shown;
+
+    [Parameter, EditorRequired]
+    public PlanItem Item { get; set; } = null!;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Other changes on the page must not wipe out a date being typed.
+        if (_shown == (Item.Id, Item.Date))
+        {
+            return;
+        }
+
+        _shown = (Item.Id, Item.Date);
+        _manual = Item.Date?.DateTime;
+        _dates = await Repository.GetDatesAsync(Item.Id);
+    }
+
+    private Task SaveAsync() => _manual is { } date ? Library.SetManualDateAsync(Item.Id, date) : Task.CompletedTask;
+}

@@ -41,5 +41,5 @@ public class PlanFilterRulesTests
 
     private static PlanItem Item(long id, PlanStatus status) => new(
         id, $"file-{id}.jpg", $"/src/file-{id}.jpg", MediaKind.Photo, 1, "hash",
-        null, "test", "alias", "model", "event", "target", status, true, null, TimeSpan.Zero);
+        null, null, "alias", "model", "event", "target", status, true, null, TimeSpan.Zero);
 }

@@ -1,0 +1,38 @@
+@inject LibraryState Library
+@implements IDisposable
+
+@if (Library.IsScanning)
+{
+    <div class="scan-panel" role="status">
+        <progress class="scan-panel__bar" max="@(Library.Progress?.TotalFiles ?? 1)" value="@Library.Progress?.ScannedFiles"></progress>
+        <span>
+            @(Library.Progress is { } progress
+                ? L["Scan_Progress", progress.ScannedFiles, progress.TotalFiles]
+                : L["Scan_Searching"])
+        </span>
+        <button class="button button--outline button--small" @onclick="Library.CancelScan">@L["Scan_Cancel"]</button>
+    </div>
+}
+else if (Library.Error is { } error)
+{
+    <div class="scan-panel scan-panel--error" role="alert">@L["Scan_Failed", error]</div>
+}
+else if (Library.LastResult is { } result)
+{
+    <div class="scan-panel" role="status">
+        @L["Scan_Done", result.TotalFiles, result.HashedFiles, result.UnchangedFiles, result.ErrorFiles]
+        @if (result.UnreadableDirectories.Count > 0)
+        {
+            <span class="accent">@L["Scan_UnreadableFolders", result.UnreadableDirectories.Count]</span>
+        }
+    </div>
+}
+
+@code {
+    protected override void OnInitialized() => Library.Changed += Refresh;
+
+    public void Dispose() => Library.Changed -= Refresh;
+
+    // Progress is reported from the scanning thread.
+    private void Refresh() => InvokeAsync(StateHasChanged);
+}

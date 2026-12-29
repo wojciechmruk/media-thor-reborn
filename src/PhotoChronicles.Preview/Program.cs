@@ -1,6 +1,7 @@
 using PhotoChronicles.Core;
 using PhotoChronicles.Preview.Components;
 using PhotoChronicles.Data;
+using PhotoChronicles.Media;
 using PhotoChronicles.UI;
 using PhotoChronicles.UI.Localization;
 using PhotoChronicles.UI.Sample;
@@ -22,7 +23,11 @@ if (SampleData.IsRequested)
 }
 else
 {
-    builder.Services.AddPhotoChroniclesCore().AddPhotoChroniclesData(Database.ResolvePath());
+    var databasePath = Database.ResolvePath();
+    builder.Services
+        .AddPhotoChroniclesCore()
+        .AddPhotoChroniclesData(databasePath)
+        .AddPhotoChroniclesMedia(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(databasePath))!, "thumbnails"));
 }
 
 var app = builder.Build();

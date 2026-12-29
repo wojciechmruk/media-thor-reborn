@@ -4,6 +4,7 @@ using System.Resources;
 using System.Text.RegularExpressions;
 using PhotoChronicles.Core.Calendar;
 using PhotoChronicles.Core.Folders;
+using PhotoChronicles.Core.Metadata;
 using PhotoChronicles.Core.Models;
 using PhotoChronicles.Core.Planning;
 using PhotoChronicles.UI.Localization;
@@ -35,6 +36,7 @@ public sealed class LocalizationTests
             .Concat(Enum.GetValues<PlanStatus>().Select(status => StatusPresentation.For(status).LabelKey))
             .Concat(Enum.GetValues<DeviceCategory>().Select(DeviceCategoryPresentation.LabelKey))
             .Concat(Enum.GetValues<CalendarEntryProblem>().Select(problem => $"CalendarEntryProblem_{problem}"))
+            .Concat(Enum.GetValues<DateSource>().Select(source => $"DateSource_{source}"))
             .Concat(Enum.GetValues<FolderProblem>().Select(problem => $"FolderProblem_{problem}"))
             .Concat(Enum.GetValues<FolderRole>().SelectMany(role => new[] { $"{role}", $"{role}Folder" }));
 

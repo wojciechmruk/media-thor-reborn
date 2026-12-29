@@ -15,7 +15,9 @@ public static class UiServiceCollectionExtensions
         services
             .AddLogging()
             .AddLocalization()
+            .AddSingleton(TimeProvider.System)
             .AddSingleton<IFolderPicker, NoFolderPicker>()
             .AddScoped<PlanState>()
-            .AddScoped<WorkspaceState>();
+            .AddScoped<WorkspaceState>()
+            .AddScoped<LibraryState>();
 }

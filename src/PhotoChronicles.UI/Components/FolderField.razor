@@ -1,4 +1,5 @@
 @inject WorkspaceState Workspace
+@inject LibraryState Library
 @inject IFolderPicker Picker
 
 <div class="path-field @(Folder.Problem is null ? "" : "path-field--error")">
@@ -6,7 +7,7 @@
     <input class="path-field__input" value="@Folder.Path" list="@ListId" spellcheck="false"
            aria-label="@L[$"{Role}Folder"]" aria-invalid="@(Folder.Problem is null ? "false" : "true")"
            placeholder="@L["Folder_Placeholder"]"
-           @onchange="e => Workspace.SetFolderAsync(Role, e.Value?.ToString())" />
+           disabled="@Library.IsScanning" @onchange="e => ChangeAsync(e.Value?.ToString())" />
     <datalist id="@ListId">
         @foreach (var path in Folder.Recent)
         {
@@ -15,7 +16,7 @@
     </datalist>
     @if (Picker.IsAvailable)
     {
-        <button class="button button--outline button--small" type="button" @onclick="PickAsync">@L["Folder_Browse"]</button>
+        <button class="button button--outline button--small" type="button" disabled="@Library.IsScanning" @onclick="PickAsync">@L["Folder_Browse"]</button>
     }
     @if (Folder.Problem is { } problem)
     {
@@ -35,7 +36,13 @@
     {
         if (await Picker.PickAsync(L[$"{Role}Folder"], Folder.Path) is { } path)
         {
-            await Workspace.SetFolderAsync(Role, path);
+            await ChangeAsync(path);
         }
+    }
+
+    private async Task ChangeAsync(string? path)
+    {
+        await Workspace.SetFolderAsync(Role, path);
+        await Library.RefreshAsync();
     }
 }

@@ -15,6 +15,10 @@ public static class SampleData
             .AddSingleton<IPlanRepository, SamplePlanRepository>()
             .AddSingleton<ICalendarRepository, SampleCalendarRepository>()
             .AddSingleton<IDeviceRepository, SampleDeviceRepository>()
+            .AddSingleton<SampleLibrary>()
+            .AddSingleton<IFolderScanner>(provider => provider.GetRequiredService<SampleLibrary>())
+            .AddSingleton<IPlanner>(provider => provider.GetRequiredService<SampleLibrary>())
+            .AddSingleton<IThumbnailStore>(provider => provider.GetRequiredService<SampleLibrary>())
             .AddSingleton<IFolderChecker, SampleFolders>()
             .AddSingleton<IRecentFolderRepository, SampleFolders>();
 }

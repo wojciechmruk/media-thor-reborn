@@ -1,4 +1,3 @@
-using System.Globalization;
 using PhotoChronicles.Core.Abstractions;
 using PhotoChronicles.Core.Metadata;
 using PhotoChronicles.Core.Scanning;
@@ -158,7 +157,7 @@ public sealed class SqliteScanRepository(Database database) : SqliteRepository(d
                 """,
                 ("$path", path),
                 ("$source", EnumText.Date.ToText(date.Source)),
-                ("$value", ToText(date.Value)),
+                ("$value", DateColumn.ToText(date.Value)),
                 ("$has_time", date.HasTime ? 1 : 0));
         }
 
@@ -172,7 +171,7 @@ public sealed class SqliteScanRepository(Database database) : SqliteRepository(d
             WHERE path = $path AND state = 'present'
             """,
             ("$path", path),
-            ("$date", metadata.BestDate is { } best ? ToText(best.Value) : null),
+            ("$date", metadata.BestDate is { } best ? DateColumn.ToText(best.Value) : null),
             ("$source", metadata.BestDate is { } chosen ? EnumText.Date.ToText(chosen.Source) : null),
             ("$latitude", metadata.Position?.Latitude),
             ("$longitude", metadata.Position?.Longitude),
@@ -182,9 +181,6 @@ public sealed class SqliteScanRepository(Database database) : SqliteRepository(d
             ("$model", metadata.Model),
             ("$version", FolderScanner.MetadataVersion));
     }
-
-    private static string ToText(DateTime value) =>
-        value.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
 
     // A formatted SD card reuses names, so the same path may now hold a completely different photo.
     private static async Task ClearDataOfReplacedContentAsync(Transaction transaction, long id, string? newSha256)
