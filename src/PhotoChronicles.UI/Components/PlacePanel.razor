@@ -1,5 +1,6 @@
 @inject PlaceState Places
 @inject PlanState Plan
+@inject OperationGate Gate
 @implements IDisposable
 
 @if (Places.IsRunning)
@@ -26,6 +27,7 @@ else if (Places.NewAreaCount > 0)
 @code {
     protected override async Task OnInitializedAsync()
     {
+        Gate.Changed += Refresh;
         Places.Changed += Refresh;
         Plan.Changed += Update;
         await Places.UpdateAsync();
@@ -33,6 +35,7 @@ else if (Places.NewAreaCount > 0)
 
     public void Dispose()
     {
+        Gate.Changed -= Refresh;
         Places.Changed -= Refresh;
         Plan.Changed -= Update;
     }

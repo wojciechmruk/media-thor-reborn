@@ -1,6 +1,7 @@
 @inject WorkspaceState Workspace
 @inject LibraryState Library
 @inject PlanState Plan
+@inject OperationGate Gate
 @implements IDisposable
 
 <header class="top-bar">
@@ -11,15 +12,12 @@
         <span class="brand__name">@L["App_Brand"]</span>
     </div>
 
-    <FolderField Role="FolderRole.Source" />
-    <FolderField Role="FolderRole.Target" />
-
     <div class="segmented" role="group" aria-label="@L["OperationMode"]">
         <button class="segmented__item @ActiveClass(ExecutionMode.Copy)" title="@L["OperationMode_Help"]" @onclick="() => Workspace.SetMode(ExecutionMode.Copy)">@L["OperationMode_Copy"]</button>
         <button class="segmented__item @ActiveClass(ExecutionMode.SetAside)" title="@L["OperationMode_Help"]" @onclick="() => Workspace.SetMode(ExecutionMode.SetAside)">@L["OperationMode_SetAside"]</button>
     </div>
 
-    <div class="counters">
+    <div class="counters top-bar__counters">
         <span class="counter"><b>@Plan.Items.Count</b> @L["Counter_Files"]</span>
         <span class="counter counter--info"><b>@Plan.DuplicateCount</b> @L["Counter_Duplicates"]</span>
         <span class="counter counter--warn"><b>@Plan.WarningCount</b> @L["Counter_Warnings"]</span>
@@ -29,12 +27,17 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>
         @L["Scan_Start"]
     </button>
+    <div class="top-bar__folders">
+        <FolderField Role="FolderRole.Source" />
+        <FolderField Role="FolderRole.Target" />
+    </div>
 </header>
 <ScanPanel />
 
 @code {
     protected override async Task OnInitializedAsync()
     {
+        Gate.Changed += Refresh;
         Workspace.Changed += Refresh;
         Plan.Changed += Refresh;
         Library.Changed += Refresh;
@@ -43,6 +46,7 @@
 
     public void Dispose()
     {
+        Gate.Changed -= Refresh;
         Workspace.Changed -= Refresh;
         Plan.Changed -= Refresh;
         Library.Changed -= Refresh;

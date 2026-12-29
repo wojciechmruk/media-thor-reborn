@@ -2,6 +2,7 @@
 @inject WorkspaceState Workspace
 @inject PlanState Plan
 @inject LibraryState Library
+@inject OperationGate Gate
 @implements IDisposable
 
 <section class="execution-panel" aria-label="@L["Execution_Title"]">
@@ -78,6 +79,7 @@
 
     protected override void OnInitialized()
     {
+        Gate.Changed += Refresh;
         Execution.Changed += Refresh;
         Workspace.Changed += Refresh;
         Plan.Changed += Refresh;
@@ -86,6 +88,7 @@
 
     public void Dispose()
     {
+        Gate.Changed -= Refresh;
         Execution.Changed -= Refresh;
         Workspace.Changed -= Refresh;
         Plan.Changed -= Refresh;

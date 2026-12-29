@@ -1,6 +1,5 @@
 @inject WorkspaceState Workspace
 @inject LibraryState Library
-@inject IFolderPicker Picker
 
 <div class="path-field @(Folder.Problem is null ? "" : "path-field--error")">
     <span class="path-field__label">@L[Role.ToString()]</span>
@@ -14,7 +13,7 @@
             <option value="@path"></option>
         }
     </datalist>
-    <button class="button button--outline button--small path-field__browse" type="button" disabled="@Library.IsScanning" @onclick="PickAsync">@L["Folder_Browse"]</button>
+    <button class="button button--outline button--small path-field__browse" type="button" disabled="@Library.IsScanning" @onclick="() => _isBrowsing = true">@L["Folder_Browse"]</button>
     @if (Folder.Problem is { } problem)
     {
         <span class="path-field__error" role="alert">@L[$"FolderProblem_{problem}"]</span>
@@ -43,20 +42,6 @@
     private string StartPath => Folder.Path.Length > 0 ? Folder.Path : Workspace.SourcePath;
 
     private string ListId => $"recent-{Role}";
-
-    private async Task PickAsync()
-    {
-        if (!Picker.IsAvailable)
-        {
-            _isBrowsing = true;
-            return;
-        }
-
-        if (await Picker.PickAsync(L[$"{Role}Folder"], Folder.Path) is { } path)
-        {
-            await ChangeAsync(path);
-        }
-    }
 
     private Task ChooseAsync(string path)
     {

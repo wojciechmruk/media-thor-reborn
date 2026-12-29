@@ -1,5 +1,5 @@
 @inject ExecutionState Execution
-@inject LibraryState Library
+@inject OperationGate Gate
 @implements IDisposable
 
 <div class="nav-session">
@@ -19,15 +19,15 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Gate.Changed += Refresh;
         Execution.Changed += Refresh;
-        Library.Changed += Refresh;
         await Execution.LoadAsync();
     }
 
     public void Dispose()
     {
+        Gate.Changed -= Refresh;
         Execution.Changed -= Refresh;
-        Library.Changed -= Refresh;
     }
 
     private void Refresh() => InvokeAsync(StateHasChanged);

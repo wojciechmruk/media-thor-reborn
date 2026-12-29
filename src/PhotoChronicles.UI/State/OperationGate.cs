@@ -7,8 +7,20 @@ public sealed class OperationGate
 
     public bool IsBusy => Volatile.Read(ref _isBusy) == 1;
 
+    /// <summary>Raised when an operation starts or ends, so buttons can follow. May come from any thread.</summary>
+    public event Action? Changed;
+
     /// <summary>Returns null when another operation is running. Dispose the result to finish.</summary>
-    public IDisposable? TryEnter() => Interlocked.CompareExchange(ref _isBusy, 1, 0) == 0 ? new Pass(this) : null;
+    public IDisposable? TryEnter()
+    {
+        if (Interlocked.CompareExchange(ref _isBusy, 1, 0) != 0)
+        {
+            return null;
+        }
+
+        Changed?.Invoke();
+        return new Pass(this);
+    }
 
     private sealed class Pass(OperationGate gate) : IDisposable
     {
@@ -20,6 +32,7 @@ public sealed class OperationGate
             if (Interlocked.Exchange(ref _isDisposed, 1) == 0)
             {
                 Volatile.Write(ref gate._isBusy, 0);
+                gate.Changed?.Invoke();
             }
         }
     }

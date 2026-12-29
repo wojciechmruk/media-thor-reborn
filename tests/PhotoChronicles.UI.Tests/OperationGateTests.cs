@@ -15,6 +15,18 @@ public sealed class OperationGateTests
     }
 
     [Fact]
+    public void Changed_IsRaisedAtStartAndAfterTheEnd()
+    {
+        var gate = new OperationGate();
+        var seen = new List<bool>();
+        gate.Changed += () => seen.Add(gate.IsBusy);
+
+        gate.TryEnter()!.Dispose();
+
+        Assert.Equal([true, false], seen);
+    }
+
+    [Fact]
     public void Dispose_Twice_DoesNotReleaseTheNextOperation()
     {
         var gate = new OperationGate();
