@@ -1,4 +1,5 @@
 using PhotoChronicles.Core.Models;
+using PhotoChronicles.Core.Scanning;
 
 namespace PhotoChronicles.Data;
 
@@ -30,6 +31,17 @@ internal static class EnumText
     public static readonly EnumText<MediaKind> Media = new(
         (MediaKind.Photo, "photo"),
         (MediaKind.Video, "video"));
+
+    public static readonly EnumText<ScannedFileKind> FileKind = new(
+        (ScannedFileKind.Photo, "photo"),
+        (ScannedFileKind.Video, "video"),
+        (ScannedFileKind.Companion, "companion"));
+
+    public static readonly EnumText<ScanStatus> Scan = new(
+        (ScanStatus.Running, "running"),
+        (ScanStatus.Completed, "completed"),
+        (ScanStatus.Cancelled, "cancelled"),
+        (ScanStatus.Failed, "failed"));
 
     public static readonly EnumText<PlanStatus> Status = new(
         (PlanStatus.Ok, "ok"),

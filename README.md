@@ -7,7 +7,7 @@ Lokalna aplikacja desktopowa do automatycznego sortowania, nazywania i weryfikac
 - C# / .NET 10 (Windows i Linux)
 - SQLite (indeks plików, hashe, kalendarz, cache GPS, mapowanie urządzeń)
 - MetadataExtractor, ExifTool / FFmpeg (metadane, miniaturki wideo)
-- System.IO.Hashing (XxHash64 / XxHash128)
+- SHA-256 (wykrywanie duplikatów i sprawdzanie kopii)
 - UI: Photino.Blazor (jeszcze nie dodane)
 
 ## Struktura

@@ -5,11 +5,11 @@ namespace PhotoChronicles.Data.Tests;
 /// <summary>Gives every test its own initialized database file and removes it afterwards.</summary>
 public abstract class DatabaseTest : IDisposable
 {
-    private readonly string _dir = Directory.CreateTempSubdirectory("pc-data-tests-").FullName;
+    protected string TempPath { get; } = Directory.CreateTempSubdirectory("pc-data-tests-").FullName;
 
     protected DatabaseTest()
     {
-        Database = new Database(Path.Combine(_dir, "nested", "library.db"));
+        Database = new Database(Path.Combine(TempPath, "nested", "library.db"));
         Database.Initialize();
         Connection = Database.Open();
     }
@@ -22,7 +22,7 @@ public abstract class DatabaseTest : IDisposable
     {
         Connection.Dispose();
         SqliteConnection.ClearPool(Connection);
-        Directory.Delete(_dir, recursive: true);
+        Directory.Delete(TempPath, recursive: true);
         GC.SuppressFinalize(this);
     }
 

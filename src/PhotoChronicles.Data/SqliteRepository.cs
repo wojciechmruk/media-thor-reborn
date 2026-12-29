@@ -38,6 +38,28 @@ public abstract class SqliteRepository(Database database)
         return await command.ExecuteScalarAsync(cancellationToken);
     }
 
+    /// <summary>Runs all statements of the action in one transaction: either all of them apply or none.</summary>
+    protected async Task InTransactionAsync(Func<Transaction, Task> action, CancellationToken cancellationToken)
+    {
+        await using var connection = database.Open();
+        await using var transaction = connection.BeginTransaction(deferred: false);
+        await action(new Transaction(connection, transaction, cancellationToken));
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    protected sealed class Transaction(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        CancellationToken cancellationToken)
+    {
+        public async Task ExecuteAsync(string sql, params (string Name, object? Value)[] parameters)
+        {
+            await using var command = CreateCommand(connection, sql, parameters);
+            command.Transaction = transaction;
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+    }
+
     private static SqliteCommand CreateCommand(
         SqliteConnection connection,
         string sql,
