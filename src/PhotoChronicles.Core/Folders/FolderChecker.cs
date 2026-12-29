@@ -27,9 +27,17 @@ public sealed class FolderChecker : IFolderChecker
             return FolderProblem.NotWritable;
         }
 
-        return Path.IsPathFullyQualified(otherPath) && Overlap(PathRules.Normalize(path), PathRules.Normalize(otherPath))
+        return Path.IsPathFullyQualified(otherPath) && !IsDefaultPair(role, path, otherPath) && Overlap(PathRules.Normalize(path), PathRules.Normalize(otherPath))
             ? FolderProblem.Overlapping
             : null;
+    }
+
+    // The app's own folder may lie inside the source, because it is skipped when loading files.
+    private static bool IsDefaultPair(FolderRole role, string path, string otherPath)
+    {
+        var (source, target) = role == FolderRole.Source ? (path, otherPath) : (otherPath, path);
+        return PathRules.Comparer.Equals(
+            PathRules.Normalize(target), WorkFolders.DefaultTarget(PathRules.Normalize(source)));
     }
 
     private static bool Overlap(string first, string second) =>

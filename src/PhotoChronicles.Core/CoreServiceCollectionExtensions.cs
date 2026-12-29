@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PhotoChronicles.Core.Abstractions;
+using PhotoChronicles.Core.Execution;
 using PhotoChronicles.Core.Folders;
 using PhotoChronicles.Core.Hashing;
 using PhotoChronicles.Core.Metadata;
@@ -11,7 +12,7 @@ namespace PhotoChronicles.Core;
 
 public static class CoreServiceCollectionExtensions
 {
-    /// <summary>Registers folder checks, scanning, metadata reading and planning. Repositories come from the data project.</summary>
+    /// <summary>Registers folder checks, scanning, metadata reading, planning and execution. Repositories come from the data project.</summary>
     public static IServiceCollection AddPhotoChroniclesCore(this IServiceCollection services) =>
         services
             .AddSingleton(TimeProvider.System)
@@ -25,5 +26,7 @@ public static class CoreServiceCollectionExtensions
             .AddSingleton<IFileDiscovery, FileDiscovery>()
             .AddSingleton<IFileHasher, Sha256FileHasher>()
             .AddSingleton<IFolderScanner, FolderScanner>()
-            .AddSingleton<IPlanner, Planner>();
+            .AddSingleton<IPlanner, Planner>()
+            .AddSingleton<IFileTransfer, FileTransfer>()
+            .AddSingleton<IExecutor, Executor>();
 }

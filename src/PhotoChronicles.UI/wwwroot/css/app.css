@@ -244,6 +244,15 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
 .scan-panel--error { color: #fca5a5; }
 .scan-panel__bar { flex: 0 1 320px; height: 8px; accent-color: var(--accent); }
 
+/* Execution */
+.execution-panel {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; font-size: 13px;
+}
+.execution-panel__text { flex: 1; min-width: 260px; line-height: 1.6; overflow-wrap: anywhere; }
+.execution-panel__message { flex-basis: 100%; margin: 0; max-height: 160px; overflow: auto; }
+.execution-panel__message--error { color: #fca5a5; }
+
 /* Status badges */
 .badge {
     display: inline-block; white-space: nowrap; padding: 3px 8px;

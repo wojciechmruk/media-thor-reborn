@@ -13,7 +13,7 @@ public sealed class PlanBuilderTests
 
     [Fact]
     public void Build_FileWithoutDate_GoesToReviewFolder() =>
-        Assert.Equal([new(1, "_Do_Weryfikacji/a.jpg", PlanStatus.MissingDate)], Build(File(1, "a.jpg", null)));
+        Assert.Equal([new(1, "_To_Review/a.jpg", PlanStatus.MissingDate)], Build(File(1, "a.jpg", null)));
 
     [Fact]
     public void Build_SameNames_GetSuffixesEvenWhenOnlyCaseDiffers() =>
@@ -49,7 +49,7 @@ public sealed class PlanBuilderTests
     [Fact]
     public void Build_CompanionOfUnknownVideo_IsPlannedAlone() =>
         Assert.Equal(
-            [new(1, "_Do_Weryfikacji/a.thm", PlanStatus.MissingDate)], Build(File(1, "a.thm", null, 99)));
+            [new(1, "_To_Review/a.thm", PlanStatus.MissingDate)], Build(File(1, "a.thm", null, 99)));
 
     [Fact]
     public void Build_IdenticalFiles_KeepsTheShortestNameAndSkipsTheRest() =>

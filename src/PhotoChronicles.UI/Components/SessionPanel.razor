@@ -1,0 +1,46 @@
+@inject ExecutionState Execution
+@inject LibraryState Library
+@implements IDisposable
+
+<div class="nav-session">
+    @L["Session_Last"]<br />
+    <span class="nav-session__value">
+        @(Execution.LastSession is { } session
+            ? L["Session_Info", session.StartedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm", CultureInfo.CurrentCulture), session.CopiedFiles]
+            : L["Session_None"])
+    </span>
+    <button class="button button--ghost button--small" disabled="@(!Execution.CanUndo)" @onclick="UndoAsync">
+        @L[_isConfirming ? "Undo_Confirm" : "Undo"]
+    </button>
+</div>
+
+@code {
+    private bool _isConfirming;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Execution.Changed += Refresh;
+        Library.Changed += Refresh;
+        await Execution.LoadAsync();
+    }
+
+    public void Dispose()
+    {
+        Execution.Changed -= Refresh;
+        Library.Changed -= Refresh;
+    }
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    private async Task UndoAsync()
+    {
+        if (!_isConfirming)
+        {
+            _isConfirming = true;
+            return;
+        }
+
+        _isConfirming = false;
+        await Execution.UndoAsync();
+    }
+}

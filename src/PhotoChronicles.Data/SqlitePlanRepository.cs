@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Data.Sqlite;
 using PhotoChronicles.Core.Abstractions;
 using PhotoChronicles.Core.Calendar;
+using PhotoChronicles.Core.Folders;
 using PhotoChronicles.Core.Metadata;
 using PhotoChronicles.Core.Models;
 using PhotoChronicles.Core.Planning;
@@ -37,7 +38,7 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
             cancellationToken);
 
         // Filtered here, because path case sensitivity depends on the operating system.
-        return items.Where(item => PathRules.IsUnder(item.SourcePath, sourceRoot)).ToList();
+        return items.Where(item => WorkFolders.IsSourceFile(item.SourcePath, sourceRoot)).ToList();
     }
 
     public async Task<IReadOnlyList<PlanInput>> GetInputsAsync(
@@ -46,7 +47,7 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
     {
         var rows = await QueryAsync(
             $"""
-            SELECT f.id, f.path, f.file_name, f.date_best, f.sha256, f.companion_of_id, d.alias, {ClockOffset}
+            SELECT f.id, f.path, f.file_name, f.date_best, f.sha256, f.companion_of_id, f.is_preferred, d.alias, {ClockOffset}
             FROM files f
             LEFT JOIN device_profiles d ON d.id = f.device_profile_id
             WHERE f.state = 'present' AND f.sha256 IS NOT NULL
@@ -60,19 +61,27 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
                     (ParseDate(reader.TextOrNull("date_best")) + ReadClockOffset(reader))?.DateTime,
                     reader.Text("sha256"),
                     reader.Text("alias"),
-                    reader.IntegerOrNull("companion_of_id"))),
+                    reader.IntegerOrNull("companion_of_id"),
+                    reader.Integer("is_preferred") == 1)),
             cancellationToken);
 
-        return rows.Where(row => PathRules.IsUnder(row.Path, sourceRoot)).Select(row => row.Input).ToList();
+        return rows.Where(row => WorkFolders.IsSourceFile(row.Path, sourceRoot)).Select(row => row.Input).ToList();
     }
 
-    public async Task<IReadOnlySet<string>> GetHashesAsync(string root, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlySet<string>> GetArchivedHashesAsync(
+        string targetRoot,
+        CancellationToken cancellationToken = default)
     {
         var files = await QueryAsync(
             "SELECT path, sha256 FROM files WHERE state = 'present' AND sha256 IS NOT NULL",
             reader => (Path: reader.Text("path"), Sha256: reader.Text("sha256")),
             cancellationToken);
-        return files.Where(file => PathRules.IsUnder(file.Path, root)).Select(file => file.Sha256).ToHashSet();
+
+        // The user may have deleted the archive by hand, and then its files must be copied again.
+        return files
+            .Where(file => PathRules.IsUnder(file.Path, targetRoot) && File.Exists(file.Path))
+            .Select(file => file.Sha256)
+            .ToHashSet();
     }
 
     public Task SaveAsync(IReadOnlyCollection<PlanDecision> decisions, CancellationToken cancellationToken = default) =>
@@ -100,6 +109,15 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
             "UPDATE files SET is_included = $included WHERE id = $id",
             cancellationToken,
             ("$included", isIncluded ? 1 : 0),
+            ("$id", fileId));
+
+    public Task SetPreferredAsync(long fileId, CancellationToken cancellationToken = default) =>
+        ExecuteAsync(
+            """
+            UPDATE files SET is_preferred = (id = $id)
+            WHERE sha256 = (SELECT sha256 FROM files WHERE id = $id)
+            """,
+            cancellationToken,
             ("$id", fileId));
 
     public Task<IReadOnlyList<DateCandidate>> GetDatesAsync(long fileId, CancellationToken cancellationToken = default) =>

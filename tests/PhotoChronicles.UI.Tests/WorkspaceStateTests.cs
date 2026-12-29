@@ -74,6 +74,30 @@ public sealed class WorkspaceStateTests
     }
 
     [Fact]
+    public async Task TargetPath_NotChosen_IsDefaultFolderInsideSource()
+    {
+        var state = Create();
+
+        await state.SetFolderAsync(FolderRole.Source, Photos);
+
+        Assert.True(state.IsReady);
+        Assert.Equal(Path.Combine(Photos, "_Sorted"), state.TargetPath);
+    }
+
+    [Fact]
+    public async Task IsReady_DefaultTargetInReadOnlySource_IsFalse()
+    {
+        _folders.ReadOnlyPath = Photos;
+        var state = Create();
+
+        await state.SetFolderAsync(FolderRole.Source, Photos);
+        Assert.Equal((false, FolderProblem.NotWritable), (state.IsReady, state.Folder(FolderRole.Target).Problem));
+
+        await state.SetFolderAsync(FolderRole.Target, Archive);
+        Assert.True(state.IsReady);
+    }
+
+    [Fact]
     public async Task SetFolder_EmptyText_ClearsSelection()
     {
         var state = Create();
@@ -91,8 +115,11 @@ public sealed class WorkspaceStateTests
     {
         private readonly List<(FolderRole Role, string Path)> _recent = [];
 
+        public string? ReadOnlyPath { get; set; }
+
         public FolderProblem? Check(FolderRole role, string path, string otherPath) =>
             path == Missing ? FolderProblem.NotFound
+            : role == FolderRole.Target && path == ReadOnlyPath ? FolderProblem.NotWritable
             : path == otherPath ? FolderProblem.Overlapping
             : null;
 

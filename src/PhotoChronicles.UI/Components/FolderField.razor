@@ -6,7 +6,7 @@
     <span class="path-field__label">@L[Role.ToString()]</span>
     <input class="path-field__input" value="@Folder.Path" list="@ListId" spellcheck="false"
            aria-label="@L[$"{Role}Folder"]" aria-invalid="@(Folder.Problem is null ? "false" : "true")"
-           placeholder="@L["Folder_Placeholder"]"
+           placeholder="@Placeholder"
            disabled="@Library.IsScanning" @onchange="e => ChangeAsync(e.Value?.ToString())" />
     <datalist id="@ListId">
         @foreach (var path in Folder.Recent)
@@ -29,6 +29,11 @@
     public FolderRole Role { get; set; }
 
     private FolderSelection Folder => Workspace.Folder(Role);
+
+    // An empty target is fine: the default one is used and shown here.
+    private string Placeholder => Role == FolderRole.Target && Workspace.TargetPath.Length > 0
+        ? Workspace.TargetPath
+        : L["Folder_Placeholder"];
 
     private string ListId => $"recent-{Role}";
 

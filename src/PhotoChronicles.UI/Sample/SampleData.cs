@@ -16,6 +16,8 @@ public static class SampleData
             .AddSingleton<ICalendarRepository, SampleCalendarRepository>()
             .AddSingleton<IDeviceRepository, SampleDeviceRepository>()
             .AddSingleton<ISettingsRepository, SampleSettings>()
+            .AddSingleton<IExecutor, SampleExecution>()
+            .AddSingleton<IExecutionRepository, SampleExecution>()
             .AddSingleton<SampleLibrary>()
             .AddSingleton<IFolderScanner>(provider => provider.GetRequiredService<SampleLibrary>())
             .AddSingleton<IPlanner>(provider => provider.GetRequiredService<SampleLibrary>())

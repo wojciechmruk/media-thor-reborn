@@ -1,14 +1,9 @@
 using PhotoChronicles.Core.Abstractions;
+using PhotoChronicles.Core.Execution;
 using PhotoChronicles.Core.Folders;
 using PhotoChronicles.Core.Scanning;
 
 namespace PhotoChronicles.UI.State;
-
-public enum OperationMode
-{
-    Copy,
-    Move,
-}
 
 /// <param name="Path">Empty when no folder is chosen.</param>
 public sealed record FolderSelection(string Path, FolderProblem? Problem, IReadOnlyList<string> Recent)
@@ -26,10 +21,17 @@ public sealed class WorkspaceState(IFolderChecker checker, IRecentFolderReposito
 
     private Task? _loading;
 
-    public OperationMode Mode { get; private set; } = OperationMode.Copy;
+    public ExecutionMode Mode { get; private set; } = ExecutionMode.SetAside;
 
-    /// <summary>True when both folders are chosen and can be used.</summary>
-    public bool IsReady => _folders.Values.All(folder => folder.IsUsable);
+    public string SourcePath => _folders[FolderRole.Source].Path;
+
+    /// <summary>The chosen target, or the default one inside the source folder.</summary>
+    public string TargetPath => _folders[FolderRole.Target].Path is { Length: > 0 } chosen ? chosen
+        : SourcePath.Length > 0 ? WorkFolders.DefaultTarget(SourcePath)
+        : string.Empty;
+
+    /// <summary>True when the source and the target, chosen or default, can be used.</summary>
+    public bool IsReady => _folders[FolderRole.Source].IsUsable && _folders[FolderRole.Target].Problem is null;
 
     public event Action? Changed;
 
@@ -53,7 +55,7 @@ public sealed class WorkspaceState(IFolderChecker checker, IRecentFolderReposito
         }
     }
 
-    public void SetMode(OperationMode mode)
+    public void SetMode(ExecutionMode mode)
     {
         Mode = mode;
         Changed?.Invoke();
@@ -77,7 +79,7 @@ public sealed class WorkspaceState(IFolderChecker checker, IRecentFolderReposito
         {
             var path = _folders[role].Path;
             var otherPath = _folders[Other(role)].Path;
-            var problem = path.Length == 0 ? null : await Task.Run(() => checker.Check(role, path, otherPath));
+            var problem = await Task.Run(() => FindProblem(role, path, otherPath));
             if (_folders[role].Path == path)
             {
                 _folders[role] = _folders[role] with { Problem = problem };
@@ -85,6 +87,21 @@ public sealed class WorkspaceState(IFolderChecker checker, IRecentFolderReposito
         }
 
         Changed?.Invoke();
+    }
+
+    private FolderProblem? FindProblem(FolderRole role, string path, string otherPath)
+    {
+        if (path.Length > 0)
+        {
+            return checker.Check(role, path, otherPath);
+        }
+
+        // The default target is created inside the source, so the source must be writable. Its other problems
+        // are already shown next to the source itself.
+        return role == FolderRole.Target && otherPath.Length > 0
+            && checker.Check(FolderRole.Target, otherPath, string.Empty) == FolderProblem.NotWritable
+                ? FolderProblem.NotWritable
+                : null;
     }
 
     private static FolderRole Other(FolderRole role) => role == FolderRole.Source ? FolderRole.Target : FolderRole.Source;

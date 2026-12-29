@@ -1,3 +1,4 @@
+using PhotoChronicles.Core.Execution;
 using PhotoChronicles.Core.Folders;
 using PhotoChronicles.Core.Metadata;
 using PhotoChronicles.Core.Models;
@@ -43,6 +44,22 @@ internal static class EnumText
     public static readonly EnumText<FolderRole> Folder = new(
         (FolderRole.Source, "source"),
         (FolderRole.Target, "target"));
+
+    public static readonly EnumText<ExecutionMode> Mode = new(
+        (ExecutionMode.Copy, "copy"),
+        (ExecutionMode.SetAside, "set_aside"));
+
+    public static readonly EnumText<FileActionKind> Action = new(
+        (FileActionKind.Copy, "copy"),
+        (FileActionKind.SetAside, "set_aside"));
+
+    public static readonly EnumText<SessionStatus> Session = new(
+        (SessionStatus.Running, "running"),
+        (SessionStatus.Completed, "completed"),
+        (SessionStatus.Cancelled, "cancelled"),
+        (SessionStatus.Failed, "failed"),
+        (SessionStatus.Undone, "undone"),
+        (SessionStatus.PartiallyUndone, "partially_undone"));
 
     public static readonly EnumText<TargetLayout> Layout = new(
         (TargetLayout.DeviceSubfolders, "device_subfolders"),

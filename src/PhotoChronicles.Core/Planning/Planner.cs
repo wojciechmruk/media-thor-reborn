@@ -17,7 +17,7 @@ public sealed class Planner(
         await devices.AssignFilesAsync(cancellationToken);
 
         var files = await plan.GetInputsAsync(sourceRoot, cancellationToken);
-        var archived = targetRoot is null ? new HashSet<string>() : await plan.GetHashesAsync(targetRoot, cancellationToken);
+        var archived = targetRoot is null ? new HashSet<string>() : await plan.GetArchivedHashesAsync(targetRoot, cancellationToken);
         var rules = new PlanRules(
             await calendar.GetEntriesAsync(DateOnly.MinValue, DateOnly.MaxValue, cancellationToken),
             await settings.GetLayoutAsync(cancellationToken),

@@ -109,9 +109,27 @@
   <data name="Calendar_FromFolders" xml:space="preserve"><value>Suggest from folders</value></data>
   <data name="Calendar_Proposed" xml:space="preserve"><value>New proposals: {0}. Open and save to approve.</value></data>
   <data name="Details_Copies" xml:space="preserve"><value>Identical files: {0}</value></data>
+  <data name="Execution_Title" xml:space="preserve"><value>Carry out the plan</value></data>
+  <data name="Execution_Summary" xml:space="preserve"><value>To copy: {0} ({1}), identical: {2}</value></data>
+  <data name="Execution_Target" xml:space="preserve"><value>Sorted files go to:</value></data>
+  <data name="Execution_Originals" xml:space="preserve"><value>Originals are put aside in:</value></data>
+  <data name="Execution_Start" xml:space="preserve"><value>Run…</value></data>
+  <data name="Execution_Confirm" xml:space="preserve"><value>Yes, run</value></data>
+  <data name="Execution_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Execution_Working" xml:space="preserve"><value>Working…</value></data>
+  <data name="Execution_Progress" xml:space="preserve"><value>{0} of {1} files, {2} of {3}</value></data>
+  <data name="Execution_Done" xml:space="preserve"><value>Done. Copied: {0}, originals put aside: {1}, errors: {2}</value></data>
+  <data name="Execution_Cancelled" xml:space="preserve"><value>Cancelled. Copied: {0}, originals put aside: {1}, errors: {2}</value></data>
+  <data name="Execution_Failed" xml:space="preserve"><value>Failed: {0}</value></data>
+  <data name="Execution_Undone" xml:space="preserve"><value>Undone. Originals restored: {0}, copies removed: {1}, errors: {2}</value></data>
+  <data name="OperationMode_SetAside" xml:space="preserve"><value>Copy and put originals aside</value></data>
+  <data name="OperationMode_Help" xml:space="preserve"><value>Originals are never deleted</value></data>
+  <data name="Session_Info" xml:space="preserve"><value>{0}, files: {1}</value></data>
+  <data name="Undo_Confirm" xml:space="preserve"><value>Really undo?</value></data>
+  <data name="Details_KeepThis" xml:space="preserve"><value>Keep this version</value></data>
+  <data name="Details_KeptCopy" xml:space="preserve"><value>This version is kept</value></data>
   <data name="OperationMode" xml:space="preserve"><value>Operation mode</value></data>
   <data name="OperationMode_Copy" xml:space="preserve"><value>Copy</value></data>
-  <data name="OperationMode_Move" xml:space="preserve"><value>Move</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Page not found.</value></data>
   <data name="PlanFilter_All" xml:space="preserve"><value>All</value></data>
   <data name="PlanFilter_Duplicates" xml:space="preserve"><value>Duplicates</value></data>
@@ -136,13 +154,12 @@
   <data name="Search" xml:space="preserve"><value>Search</value></data>
   <data name="Search_Placeholder" xml:space="preserve"><value>Search name, place, device…</value></data>
   <data name="Session_Last" xml:space="preserve"><value>Last session</value></data>
-  <data name="Session_None" xml:space="preserve"><value>none (v0.1)</value></data>
+  <data name="Session_None" xml:space="preserve"><value>none</value></data>
   <data name="Source" xml:space="preserve"><value>Source</value></data>
   <data name="SourceFolder" xml:space="preserve"><value>Source folder</value></data>
   <data name="Target" xml:space="preserve"><value>Target</value></data>
   <data name="TargetFolder" xml:space="preserve"><value>Target folder</value></data>
   <data name="Undo" xml:space="preserve"><value>Undo</value></data>
-  <data name="Undo_ComingSoon" xml:space="preserve"><value>Undo arrives later</value></data>
   <data name="UnknownDevices_FilesInScan" xml:space="preserve"><value>{0} files in this scan</value></data>
   <data name="UnknownDevices_Save" xml:space="preserve"><value>Save alias</value></data>
   <data name="UnknownDevices_Title" xml:space="preserve"><value>New devices · {0}</value></data>

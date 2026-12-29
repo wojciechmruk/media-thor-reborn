@@ -1,0 +1,95 @@
+@inject ExecutionState Execution
+@inject WorkspaceState Workspace
+@inject PlanState Plan
+@inject LibraryState Library
+@implements IDisposable
+
+<section class="execution-panel" aria-label="@L["Execution_Title"]">
+    @if (Execution.IsRunning)
+    {
+        <progress class="scan-panel__bar" max="@Math.Max(1, Execution.Progress?.TotalBytes ?? 1)" value="@Execution.Progress?.DoneBytes"></progress>
+        <span role="status">
+            @(Execution.Progress is { } progress
+                ? L["Execution_Progress", progress.DoneFiles, progress.TotalFiles, Formatting.Size(progress.DoneBytes), Formatting.Size(progress.TotalBytes)]
+                : L["Execution_Working"])
+        </span>
+        <button class="button button--outline button--small" @onclick="Execution.Cancel">@L["Scan_Cancel"]</button>
+    }
+    else
+    {
+        <div class="execution-panel__text">
+            <b>@L["Execution_Summary", Execution.Summary.Files, Formatting.Size(Execution.Summary.Bytes), Execution.Summary.Duplicates]</b>
+            <div class="muted small">@L["Execution_Target"] <span class="mono">@Workspace.TargetPath</span></div>
+            @if (Workspace.Mode == ExecutionMode.SetAside && Workspace.SourcePath.Length > 0)
+            {
+                <div class="muted small">@L["Execution_Originals"] <span class="mono">@WorkFolders.Originals(Workspace.SourcePath)</span></div>
+            }
+        </div>
+        @if (_isConfirming)
+        {
+            <button class="button button--primary" @onclick="ExecuteAsync">@L["Execution_Confirm"]</button>
+            <button class="button button--outline" @onclick="() => _isConfirming = false">@L["Execution_Back"]</button>
+        }
+        else
+        {
+            <button class="button button--primary" disabled="@(!Execution.CanExecute)" @onclick="() => _isConfirming = true">@L["Execution_Start"]</button>
+        }
+    }
+
+    @if (Execution.Error is { } error)
+    {
+        <div class="execution-panel__message execution-panel__message--error" role="alert">@L["Execution_Failed", error]</div>
+    }
+    @if (Execution.LastResult is { } result)
+    {
+        <div class="execution-panel__message" role="status">
+            @L[result.IsCancelled ? "Execution_Cancelled" : "Execution_Done", result.CopiedFiles, result.SetAsideFiles, result.Failures.Count]
+        </div>
+    }
+    @if (Execution.LastUndo is { } undo)
+    {
+        <div class="execution-panel__message" role="status">@L["Execution_Undone", undo.RestoredFiles, undo.RemovedCopies, undo.Failures.Count]</div>
+    }
+    @if (Failures.Count > 0)
+    {
+        <ul class="execution-panel__message execution-panel__message--error">
+            @foreach (var failure in Failures.Take(MaxFailures))
+            {
+                <li><span class="mono">@failure.Path</span>: @failure.Error</li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    private const int MaxFailures = 20;
+
+    private bool _isConfirming;
+
+    private IReadOnlyList<FileFailure> Failures =>
+        Execution.LastResult?.Failures ?? Execution.LastUndo?.Failures ?? [];
+
+    protected override void OnInitialized()
+    {
+        Execution.Changed += Refresh;
+        Workspace.Changed += Refresh;
+        Plan.Changed += Refresh;
+        Library.Changed += Refresh;
+    }
+
+    public void Dispose()
+    {
+        Execution.Changed -= Refresh;
+        Workspace.Changed -= Refresh;
+        Plan.Changed -= Refresh;
+        Library.Changed -= Refresh;
+    }
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    private Task ExecuteAsync()
+    {
+        _isConfirming = false;
+        return Execution.ExecuteAsync();
+    }
+}

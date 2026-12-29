@@ -1,4 +1,5 @@
 @inject PlanState Plan
+@inject LibraryState Library
 
 <aside class="details" aria-label="@L["Details_Label"]">
     <div class="details__header">
@@ -27,6 +28,14 @@
     {
         <div class="date-editor">
             <span class="field-label">@L["Details_Copies", copies.Count]</span>
+            @if (Item.Status == PlanStatus.Duplicate)
+            {
+                <button class="button button--outline button--small" @onclick="() => Library.KeepCopyAsync(Item.Id)">@L["Details_KeepThis"]</button>
+            }
+            else
+            {
+                <span class="small accent">@L["Details_KeptCopy"]</span>
+            }
             @foreach (var copy in copies)
             {
                 <button class="link-button mono small" @onclick="() => Plan.Select(copy.Id)">@copy.SourcePath</button>

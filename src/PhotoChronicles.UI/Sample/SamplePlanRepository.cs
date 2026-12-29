@@ -58,7 +58,7 @@ public sealed class SamplePlanRepository : IPlanRepository
         new(8, "scan_0001.jpg", @"D:\Import\Telefon_2026-12\scan_0001.jpg",
             MediaKind.Photo, 2_500_000, "e5f10a3b", null, null,
             "nieznane", "brak", "—",
-            "_Do_Weryfikacji/", PlanStatus.MissingDate, true,
+            "_To_Review/", PlanStatus.MissingDate, true,
             null, TimeSpan.Zero),
     ];
 
@@ -70,7 +70,7 @@ public sealed class SamplePlanRepository : IPlanRepository
         string sourceRoot, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<PlanInput>>([]);
 
-    public Task<IReadOnlySet<string>> GetHashesAsync(string root, CancellationToken cancellationToken = default) =>
+    public Task<IReadOnlySet<string>> GetArchivedHashesAsync(string targetRoot, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlySet<string>>(new HashSet<string>());
 
     public Task SaveAsync(IReadOnlyCollection<PlanDecision> decisions, CancellationToken cancellationToken = default) =>
@@ -78,6 +78,8 @@ public sealed class SamplePlanRepository : IPlanRepository
 
     public Task SetIncludedAsync(long fileId, bool isIncluded, CancellationToken cancellationToken = default) =>
         Task.CompletedTask;
+
+    public Task SetPreferredAsync(long fileId, CancellationToken cancellationToken = default) => Task.CompletedTask;
 
     public Task<IReadOnlyList<DateCandidate>> GetDatesAsync(long fileId, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<DateCandidate>>(Items

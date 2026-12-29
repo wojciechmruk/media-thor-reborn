@@ -1,4 +1,5 @@
 using PhotoChronicles.Core.Abstractions;
+using PhotoChronicles.Core.Folders;
 using PhotoChronicles.Core.Metadata;
 using PhotoChronicles.Core.Scanning;
 
@@ -37,7 +38,7 @@ public sealed class SqliteScanRepository(Database database) : SqliteRepository(d
             cancellationToken);
 
         // Filtered here, because path case sensitivity depends on the operating system.
-        return files.Where(file => PathRules.IsUnder(file.Path, root)).ToList();
+        return files.Where(file => WorkFolders.IsSourceFile(file.Path, root)).ToList();
     }
 
     public Task SaveAsync(

@@ -1,4 +1,5 @@
 using PhotoChronicles.Core.Abstractions;
+using PhotoChronicles.Core.Folders;
 
 namespace PhotoChronicles.Core.Scanning;
 
@@ -69,7 +70,10 @@ public sealed class FileDiscovery : IFileDiscovery
 
                 if (entry is DirectoryInfo subdirectory)
                 {
-                    pending.Push(subdirectory);
+                    if (!WorkFolders.IsWorkFolder(subdirectory.Name))
+                    {
+                        pending.Push(subdirectory);
+                    }
                 }
                 else if (entry is FileInfo file)
                 {

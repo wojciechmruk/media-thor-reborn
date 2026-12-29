@@ -7,13 +7,15 @@ namespace PhotoChronicles.Core.Planning;
 /// <param name="Date">Corrected local date, or null when unknown.</param>
 /// <param name="Sha256">Content hash; equal hashes mean identical files.</param>
 /// <param name="CompanionOfId">The video this file belongs to; companions follow it.</param>
+/// <param name="IsPreferred">Chosen by the user among identical files.</param>
 public sealed record PlanInput(
     long Id,
     string FileName,
     DateTime? Date,
     string Sha256,
     string DeviceAlias = "",
-    long? CompanionOfId = null);
+    long? CompanionOfId = null,
+    bool IsPreferred = false);
 
 /// <param name="TargetPath">Relative to the target folder, with '/' separators; null for files left where they are.</param>
 public sealed record PlanDecision(long Id, string? TargetPath, PlanStatus Status, long? EventId = null);
@@ -28,7 +30,7 @@ public sealed record PlanRules(
 public sealed class PlanBuilder
 {
     /// <summary>Folder for files without a date, to be checked by the user.</summary>
-    public const string ReviewFolder = "_Do_Weryfikacji/";
+    public const string ReviewFolder = "_To_Review/";
 
     private readonly PlanRules _rules;
     private readonly Dictionary<long, PlanDecision> _decisions = [];
@@ -68,9 +70,9 @@ public sealed class PlanBuilder
         bool IsAttached(PlanInput file) => file.CompanionOfId is { } owner && ids.Contains(owner);
     }
 
-    // Copies usually have longer names: "IMG_1 (copy).jpg", "IMG_1(1).jpg".
+    // The choice of the user comes first. Copies usually have longer names: "IMG_1 (copy).jpg", "IMG_1(1).jpg".
     private static PlanInput ChooseOriginal(IEnumerable<PlanInput> identical) =>
-        identical.MinBy(file => file.FileName.Length)!;
+        identical.MinBy(file => (file.IsPreferred ? 0 : 1, file.FileName.Length))!;
 
     private void Skip(IReadOnlyList<PlanInput> group)
     {

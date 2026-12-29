@@ -123,7 +123,7 @@ public sealed class SchemaTests : DatabaseTest
     public void ActionLog_ProtectsSessionHistory()
     {
         AddFile("/a.jpg", HashA);
-        Execute("INSERT INTO execute_sessions (id, mode, target_root) VALUES (1, 'move', '/archiwum')");
+        Execute("INSERT INTO execute_sessions (id, mode, source_root, target_root) VALUES (1, 'set_aside', '/zdjecia', '/archiwum')");
         Execute($"""
             INSERT INTO action_log (session_id, file_id, action, from_path, to_path, sha256)
             VALUES (1, (SELECT id FROM files), 'copy', '/a.jpg', '/archiwum/a.jpg', '{HashA}')

@@ -15,8 +15,8 @@
     <FolderField Role="FolderRole.Target" />
 
     <div class="segmented" role="group" aria-label="@L["OperationMode"]">
-        <button class="segmented__item @ActiveClass(OperationMode.Copy)" @onclick="() => Workspace.SetMode(OperationMode.Copy)">@L["OperationMode_Copy"]</button>
-        <button class="segmented__item @ActiveClass(OperationMode.Move)" @onclick="() => Workspace.SetMode(OperationMode.Move)">@L["OperationMode_Move"]</button>
+        <button class="segmented__item @ActiveClass(ExecutionMode.Copy)" title="@L["OperationMode_Help"]" @onclick="() => Workspace.SetMode(ExecutionMode.Copy)">@L["OperationMode_Copy"]</button>
+        <button class="segmented__item @ActiveClass(ExecutionMode.SetAside)" title="@L["OperationMode_Help"]" @onclick="() => Workspace.SetMode(ExecutionMode.SetAside)">@L["OperationMode_SetAside"]</button>
     </div>
 
     <div class="counters">
@@ -51,5 +51,5 @@
     // Folder checks and scans run in the background, so the event may come from another thread.
     private void Refresh() => InvokeAsync(StateHasChanged);
 
-    private string ActiveClass(OperationMode mode) => Workspace.Mode == mode ? "segmented__item--active" : string.Empty;
+    private string ActiveClass(ExecutionMode mode) => Workspace.Mode == mode ? "segmented__item--active" : string.Empty;
 }
