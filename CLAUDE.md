@@ -18,6 +18,7 @@ Lokalna aplikacja .NET 10 do porządkowania rodzinnych zdjęć i filmów. Ustale
 - Spreparowane pliki do testów (z `expected.csv`): `dotnet run --project tests/PhotoChronicles.TestMedia -- test_media` (folder musi być pusty).
 - Interfejs po angielsku: zmienna `PHOTOCHRONICLES_LANGUAGE=en` przed poleceniem.
 - Właściwa aplikacja (okno, nie przeglądarka): `dotnet run --project src/PhotoChronicles.Desktop`. Na starszym Linuksie projekt sam wybiera Photino 3.2, na nowszym i na Windows 4.0 (`-p:PhotinoGeneration=3` lub `4`).
+- Instalacja programu z ikoną w menu (Linux): `./scripts/install-linux.sh`. Po zmianach w kodzie uruchom ponownie, bo zainstalowana kopia sama się nie odświeża.
 - Preview (przeglądarka) służy tylko do pracy nad kodem. Użytkownikowi podawaj Desktop.
 
 ## Koszty
