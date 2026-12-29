@@ -1,6 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using PhotoChronicles.Core.Abstractions;
-using PhotoChronicles.UI.Sample;
 using PhotoChronicles.UI.State;
 
 namespace PhotoChronicles.UI;
@@ -8,16 +6,13 @@ namespace PhotoChronicles.UI;
 public static class UiServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers the UI shared by all hosts (Photino, browser preview).
-    /// Repositories hold sample data; later steps replace them with database implementations.
+    /// Registers the UI shared by all hosts (Photino, browser preview). The host adds the repositories.
+    /// View state is scoped, so every window or browser tab has its own.
     /// </summary>
     public static IServiceCollection AddPhotoChroniclesUi(this IServiceCollection services) =>
         services
             .AddLogging()
             .AddLocalization()
-            .AddSingleton<IPlanRepository, SamplePlanRepository>()
-            .AddSingleton<ICalendarRepository, SampleCalendarRepository>()
-            .AddSingleton<IDeviceRepository, SampleDeviceRepository>()
-            .AddSingleton<PlanState>()
-            .AddSingleton<WorkspaceState>();
+            .AddScoped<PlanState>()
+            .AddScoped<WorkspaceState>();
 }

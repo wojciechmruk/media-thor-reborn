@@ -7,18 +7,33 @@ namespace PhotoChronicles.Data;
 /// </summary>
 public sealed class Database
 {
+    public const string PathEnvironmentVariable = "PHOTOCHRONICLES_DB";
+
+    private readonly string _path;
     private readonly string _connectionString;
 
     public Database(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
+        _path = Path.GetFullPath(path);
         _connectionString = new SqliteConnectionStringBuilder
         {
-            DataSource = path,
+            DataSource = _path,
             ForeignKeys = true,
         }.ToString();
     }
+
+    /// <summary>Path from the environment variable, or library.db in the user's local application data.</summary>
+    public static string ResolvePath() =>
+        Environment.GetEnvironmentVariable(PathEnvironmentVariable) is { Length: > 0 } path
+            ? path
+            : Path.Combine(
+                Environment.GetFolderPath(
+                    Environment.SpecialFolder.LocalApplicationData,
+                    Environment.SpecialFolderOption.Create),
+                "PhotoChronicles",
+                "library.db");
 
     public SqliteConnection Open()
     {
@@ -38,6 +53,8 @@ public sealed class Database
     /// <summary>Creates the database or upgrades it to the latest version. Safe to call on every start.</summary>
     public void Initialize()
     {
+        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+
         using var connection = Open();
         using (var command = connection.CreateCommand())
         {

@@ -50,5 +50,5 @@ public class CalendarMonthTests
     }
 
     private static CalendarEntry Entry(DateOnly first, DateOnly last, string title, TimeOnly? start = null) =>
-        new(first, last, start, null, title, string.Empty, null, CalendarEntryKind.Approved, 0);
+        new(0, first, last, start, null, title, string.Empty, null, CalendarEntryKind.Approved, 0);
 }

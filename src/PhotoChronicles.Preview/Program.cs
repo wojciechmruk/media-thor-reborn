@@ -1,8 +1,10 @@
 using PhotoChronicles.Preview.Components;
+using PhotoChronicles.Data;
 using PhotoChronicles.UI;
 using PhotoChronicles.UI.Localization;
+using PhotoChronicles.UI.Sample;
 
-// Browser preview of the UI (server-side rendering). Does not replace the Photino host.
+// Browser preview of the UI (interactive server rendering). Does not replace the Photino host.
 UiLanguage.ApplyFromEnvironment();
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,8 +13,16 @@ var builder = WebApplication.CreateBuilder(args);
 // are not wired up by default when started with "dotnet run".
 builder.WebHost.UseStaticWebAssets();
 
-builder.Services.AddRazorComponents();
+builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddPhotoChroniclesUi();
+if (SampleData.IsRequested)
+{
+    builder.Services.AddSampleData();
+}
+else
+{
+    builder.Services.AddPhotoChroniclesData(Database.ResolvePath());
+}
 
 var app = builder.Build();
 
@@ -20,6 +30,7 @@ app.UseStaticFiles();
 app.UseAntiforgery();
 // Pages (@page) live in the UI library, so it must be added to routing explicitly.
 app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode()
     .AddAdditionalAssemblies(typeof(UiServiceCollectionExtensions).Assembly);
 
 app.Run();

@@ -10,7 +10,7 @@ public static class CalendarMonth
     public static IReadOnlyList<CalendarDay> Build(DateOnly anyDayInMonth, IEnumerable<CalendarEntry> entries)
     {
         var firstOfMonth = new DateOnly(anyDayInMonth.Year, anyDayInMonth.Month, 1);
-        var gridStart = firstOfMonth.AddDays(-MondayBasedOffset(firstOfMonth));
+        var gridStart = GridStart(firstOfMonth);
         var allEntries = entries.ToList();
 
         return Enumerable.Range(0, CellCount)
@@ -22,7 +22,12 @@ public static class CalendarMonth
             .ToList();
     }
 
-    private static int MondayBasedOffset(DateOnly day) => ((int)day.DayOfWeek + 6) % 7;
+    /// <summary>First visible day: the Monday on or before the first day of the month.</summary>
+    public static DateOnly GridStart(DateOnly anyDayInMonth)
+    {
+        var firstOfMonth = new DateOnly(anyDayInMonth.Year, anyDayInMonth.Month, 1);
+        return firstOfMonth.AddDays(-(((int)firstOfMonth.DayOfWeek + 6) % 7));
+    }
 
     private static IReadOnlyList<CalendarDayEvent> EventsOn(DateOnly day, IEnumerable<CalendarEntry> entries) =>
         entries

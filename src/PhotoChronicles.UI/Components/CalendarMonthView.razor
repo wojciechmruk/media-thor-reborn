@@ -6,14 +6,16 @@
 
     @foreach (var day in Days)
     {
-        <div class="calendar-day @DayClass(day)" role="gridcell">
+        <div class="calendar-day @DayClass(day)" role="gridcell" title="@L["Calendar_AddOnDay"]"
+             @onclick="() => OnSelectDay.InvokeAsync(day.Date)">
             <div class="calendar-day__header">
                 <span class="calendar-day__number @(day.Date == Today ? "calendar-day__number--today" : string.Empty)">@day.Date.Day</span>
             </div>
             @foreach (var dayEvent in day.Events)
             {
-                <button class="event @EventClass(dayEvent)" @onclick="() => OnSelect.InvokeAsync(dayEvent.Entry)">
-                    @(dayEvent.IsContinuation ? "→ " : string.Empty)@dayEvent.Entry.Title
+                <button class="event @EventClass(dayEvent)" title="@EventName(dayEvent.Entry)"
+                        @onclick="() => OnSelect.InvokeAsync(dayEvent.Entry)" @onclick:stopPropagation="true">
+                    @(dayEvent.IsContinuation ? "→ " : string.Empty)@ShortName(dayEvent.Entry)
                 </button>
             }
         </div>
@@ -33,6 +35,13 @@
     [Parameter]
     public EventCallback<CalendarEntry> OnSelect { get; set; }
 
+    [Parameter]
+    public EventCallback<DateOnly> OnSelectDay { get; set; }
+
+    private static string EventName(CalendarEntry entry) => EventNaming.DisplayName(entry.Location, entry.Title);
+
+    private static string ShortName(CalendarEntry entry) => entry.Title.Length > 0 ? entry.Title : entry.Location;
+
     private string DayClass(CalendarDay day) => day.IsInMonth ? "calendar-day--in" : "calendar-day--out";
 
     private string EventClass(CalendarDayEvent dayEvent)
@@ -42,7 +51,7 @@
             dayEvent.Entry.Kind == CalendarEntryKind.Proposal ? "event--proposal" : "event--approved",
         };
 
-        if (dayEvent.Entry == SelectedEntry)
+        if (dayEvent.Entry.Id == SelectedEntry?.Id)
         {
             classes.Add("event--selected");
         }

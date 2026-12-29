@@ -2,32 +2,14 @@ using Microsoft.Data.Sqlite;
 
 namespace PhotoChronicles.Data.Tests;
 
-public sealed class SchemaTests : IDisposable
+public sealed class SchemaTests : DatabaseTest
 {
     private const string HashA = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-
-    private readonly string _dir = Directory.CreateTempSubdirectory("pc-data-tests-").FullName;
-    private readonly Database _database;
-    private readonly SqliteConnection _connection;
-
-    public SchemaTests()
-    {
-        _database = new Database(Path.Combine(_dir, "library.db"));
-        _database.Initialize();
-        _connection = _database.Open();
-    }
-
-    public void Dispose()
-    {
-        _connection.Dispose();
-        SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
-    }
 
     [Fact]
     public void Initialize_EmptyDatabase_CreatesAllTables()
     {
-        using var command = _connection.CreateCommand();
+        using var command = Connection.CreateCommand();
         command.CommandText = "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name";
         using var reader = command.ExecuteReader();
         var tables = new List<string>();
@@ -48,7 +30,7 @@ public sealed class SchemaTests : IDisposable
     {
         AddFile("/a.jpg");
 
-        _database.Initialize();
+        Database.Initialize();
 
         Assert.Equal(1L, Scalar("SELECT count(*) FROM files"));
     }
@@ -58,7 +40,7 @@ public sealed class SchemaTests : IDisposable
     {
         Execute("PRAGMA user_version = 999");
 
-        Assert.Throws<InvalidOperationException>(_database.Initialize);
+        Assert.Throws<InvalidOperationException>(Database.Initialize);
     }
 
     [Fact]
@@ -66,7 +48,7 @@ public sealed class SchemaTests : IDisposable
     {
         var before = Scalar("PRAGMA user_version");
 
-        Assert.Throws<SqliteException>(() => Migrator.Migrate(_connection,
+        Assert.Throws<SqliteException>(() => Migrator.Migrate(Connection,
         [
             new Migration(1000, "ok", "CREATE TABLE extra (id INTEGER);"),
             new Migration(1001, "broken", "CREATE TABLE broken (;"),
@@ -155,7 +137,7 @@ public sealed class SchemaTests : IDisposable
 
     private void AddFile(string path, string? hash = null)
     {
-        using var command = _connection.CreateCommand();
+        using var command = Connection.CreateCommand();
         command.CommandText = """
             INSERT INTO files (path, file_name, kind, size_bytes, last_write_utc_ticks, sha256)
             VALUES ($path, $name, 'photo', 1, 1, $hash)
@@ -170,19 +152,5 @@ public sealed class SchemaTests : IDisposable
     {
         const int sqliteConstraint = 19;
         Assert.Equal(sqliteConstraint, Assert.Throws<SqliteException>(action).SqliteErrorCode);
-    }
-
-    private void Execute(string sql)
-    {
-        using var command = _connection.CreateCommand();
-        command.CommandText = sql;
-        command.ExecuteNonQuery();
-    }
-
-    private object? Scalar(string sql)
-    {
-        using var command = _connection.CreateCommand();
-        command.CommandText = sql;
-        return command.ExecuteScalar();
     }
 }

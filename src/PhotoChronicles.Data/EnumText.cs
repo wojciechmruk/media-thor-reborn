@@ -1,0 +1,40 @@
+using PhotoChronicles.Core.Models;
+
+namespace PhotoChronicles.Data;
+
+/// <summary>Two-way mapping between an enum and the text stored in the database.</summary>
+internal sealed class EnumText<T>(params (T Value, string Text)[] pairs)
+    where T : struct, Enum
+{
+    private readonly Dictionary<T, string> _texts = pairs.ToDictionary(pair => pair.Value, pair => pair.Text);
+    private readonly Dictionary<string, T> _values = pairs.ToDictionary(pair => pair.Text, pair => pair.Value);
+
+    public string ToText(T value) => _texts[value];
+
+    public T ToValue(string text) => _values[text];
+}
+
+internal static class EnumText
+{
+    public static readonly EnumText<CalendarEntryKind> EntryKind = new(
+        (CalendarEntryKind.Approved, "approved"),
+        (CalendarEntryKind.Proposal, "proposal"));
+
+    public static readonly EnumText<DeviceCategory> Category = new(
+        (DeviceCategory.Phone, "phone"),
+        (DeviceCategory.Camera, "camera"),
+        (DeviceCategory.ActionCamera, "action_camera"),
+        (DeviceCategory.Drone, "drone"),
+        (DeviceCategory.Messenger, "messenger"));
+
+    public static readonly EnumText<MediaKind> Media = new(
+        (MediaKind.Photo, "photo"),
+        (MediaKind.Video, "video"));
+
+    public static readonly EnumText<PlanStatus> Status = new(
+        (PlanStatus.Ok, "ok"),
+        (PlanStatus.MultipleLocationsInDay, "multiple_locations"),
+        (PlanStatus.MissingDate, "missing_date"),
+        (PlanStatus.Duplicate, "duplicate"),
+        (PlanStatus.Conflict, "conflict"));
+}

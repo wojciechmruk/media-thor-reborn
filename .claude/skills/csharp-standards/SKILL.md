@@ -24,13 +24,19 @@ Na podstawie [dotnet-skills](https://github.com/Aaronontheweb/dotnet-skills) (MI
 ## Wzorce, których używamy
 | Problem | Wzorzec |
 |---|---|
-| Dostęp do danych | Repozytorium pod konkretny przypadek (`IPlanRepository`). Bez ogólnego `IRepository<T>`. |
+| Dostęp do danych | Repozytorium pod konkretny przypadek (`IPlanRepository`). Bez ogólnego `IRepository<T>`. Wspólny szkielet: `SqliteRepository`. |
 | Kilka sposobów na to samo (źródła daty, czytniki metadanych) | Strategia: wspólny interfejs i lista implementacji z DI |
 | Skan: znajdź → hash → metadane → zapis | Potok oparty na `Channel<T>` |
 | Operacje na plikach z Undo | Polecenie zapisane w `action_log` przed wykonaniem |
 | Czysta reguła bez stanu (filtry, wybór daty) | Statyczna funkcja, bez interfejsu |
 
-Kompozycja zamiast klas bazowych.
+## Interfejsy i dziedziczenie
+Kod ma być na poziomie seniora: wzorzec rozwiązuje konkretny problem, a nie zdobi.
+- **Interfejs** na granicy warstw (Core ↔ Data) albo gdy są co najmniej dwie implementacje. Leży w Core, implementacja w swoim projekcie.
+- **Klasa abstrakcyjna** (Template Method), gdy podklasy naprawdę są odmianą tego samego i dzielą szkielet działania. Przykłady: `SqliteRepository`, `DatabaseTest`. Najwyżej jeden poziom dziedziczenia.
+- **Kompozycja i DI** w pozostałych przypadkach. Nie dziedzicz tylko po to, żeby pożyczyć metodę.
+- Klasy końcowe są `sealed`.
+- SOLID: jedna klasa ma jeden powód do zmiany, a nową strategię dodaje się nową klasą, bez ruszania starych.
 
 ## Typy
 - `sealed record` dla danych, `readonly record struct` dla małych wartości (`GeoPoint`), `sealed class` dla usług.

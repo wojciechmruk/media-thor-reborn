@@ -1,6 +1,8 @@
 using Photino.Blazor;
+using PhotoChronicles.Data;
 using PhotoChronicles.UI;
 using PhotoChronicles.UI.Localization;
+using PhotoChronicles.UI.Sample;
 
 UiLanguage.ApplyFromEnvironment();
 
@@ -8,6 +10,14 @@ var builder = PhotinoBlazorAppBuilder.CreateDefault(args);
 
 builder.RootComponents.Add<Routes>("#app");
 builder.Services.AddPhotoChroniclesUi();
+if (SampleData.IsRequested)
+{
+    builder.Services.AddSampleData();
+}
+else
+{
+    builder.Services.AddPhotoChroniclesData(Database.ResolvePath());
+}
 
 var app = builder.Build();
 

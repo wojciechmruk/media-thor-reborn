@@ -2,6 +2,7 @@ using System.Collections;
 using System.Globalization;
 using System.Resources;
 using System.Text.RegularExpressions;
+using PhotoChronicles.Core.Calendar;
 using PhotoChronicles.Core.Models;
 using PhotoChronicles.Core.Planning;
 using PhotoChronicles.UI.Localization;
@@ -31,7 +32,8 @@ public sealed class LocalizationTests
     {
         var keys = Enum.GetValues<PlanFilter>().Select(filter => $"PlanFilter_{filter}")
             .Concat(Enum.GetValues<PlanStatus>().Select(status => StatusPresentation.For(status).LabelKey))
-            .Concat(Enum.GetValues<DeviceCategory>().Select(DeviceCategoryPresentation.LabelKey));
+            .Concat(Enum.GetValues<DeviceCategory>().Select(DeviceCategoryPresentation.LabelKey))
+            .Concat(Enum.GetValues<CalendarEntryProblem>().Select(problem => $"CalendarEntryProblem_{problem}"));
 
         Assert.All(keys, key => Assert.NotNull(Resources.GetString(key, CultureInfo.InvariantCulture)));
     }

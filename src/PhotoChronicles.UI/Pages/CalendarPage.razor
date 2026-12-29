@@ -7,35 +7,36 @@
             <button class="icon-button icon-button--bordered" aria-label="@L["Calendar_PreviousMonth"]" @onclick="PreviousMonth">‹</button>
             <h1 class="page-title">@_month.ToString("MMMM yyyy", CultureInfo.CurrentCulture)</h1>
             <button class="icon-button icon-button--bordered" aria-label="@L["Calendar_NextMonth"]" @onclick="NextMonth">›</button>
+            <button class="button button--outline button--small" @onclick="() => AddOn(NewEntryDay)">@L["Calendar_Add"]</button>
             <div class="legend">
                 <span><i class="legend__swatch legend__swatch--approved"></i>@L["Calendar_Event"]</span>
                 <span><i class="legend__swatch legend__swatch--proposal"></i>@L["Calendar_Proposal"]</span>
             </div>
         </div>
 
-        <CalendarMonthView Days="_days" Today="_today" SelectedEntry="_selected" OnSelect="Select" />
+        <CalendarMonthView Days="_days" Today="_today" SelectedEntry="_selected" OnSelect="Select" OnSelectDay="AddOn" />
     </section>
 
-    <CalendarEditor Entry="_selected" />
+    <CalendarEditor Entry="_selected" OnSave="SaveAsync" OnDelete="DeleteAsync" OnClose="() => _selected = null" />
 </div>
 
 @code {
-    // Today is hard-coded for the mockup (2026-12-28). Later: DateOnly.FromDateTime(DateTime.Today).
-    private readonly DateOnly _today = new(2026, 12, 28);
+    private readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
 
-    private DateOnly _month = new(2026, 12, 1);
+    private DateOnly _month;
     private IReadOnlyList<CalendarEntry> _entries = [];
     private IReadOnlyList<CalendarDay> _days = [];
     private CalendarEntry? _selected;
 
     protected override async Task OnInitializedAsync()
     {
+        _month = new DateOnly(_today.Year, _today.Month, 1);
         await LoadMonthAsync();
     }
 
     private async Task LoadMonthAsync()
     {
-        var gridFrom = CalendarGridStart(_month);
+        var gridFrom = CalendarMonth.GridStart(_month);
         _entries = await Repository.GetEntriesAsync(gridFrom, gridFrom.AddDays(CalendarMonth.CellCount - 1));
         _days = CalendarMonth.Build(_month, _entries);
         _selected = null;
@@ -55,6 +56,21 @@
 
     private void Select(CalendarEntry entry) => _selected = entry;
 
-    private static DateOnly CalendarGridStart(DateOnly month) =>
-        month.AddDays(-(((int)month.DayOfWeek + 6) % 7));
+    private DateOnly NewEntryDay => _today.Year == _month.Year && _today.Month == _month.Month ? _today : _month;
+
+    private void AddOn(DateOnly day) => _selected = new CalendarEntry(
+        0, day, day, null, null, string.Empty, string.Empty, null, CalendarEntryKind.Approved, 0);
+
+    private async Task SaveAsync(CalendarEntry entry)
+    {
+        var id = await Repository.SaveAsync(entry);
+        await LoadMonthAsync();
+        _selected = _entries.FirstOrDefault(saved => saved.Id == id);
+    }
+
+    private async Task DeleteAsync(long id)
+    {
+        await Repository.DeleteAsync(id);
+        await LoadMonthAsync();
+    }
 }

@@ -18,6 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PhotoChronicles.Data\PhotoChronicles.Data.csproj" />
     <ProjectReference Include="..\PhotoChronicles.UI\PhotoChronicles.UI.csproj" />
   </ItemGroup>
 

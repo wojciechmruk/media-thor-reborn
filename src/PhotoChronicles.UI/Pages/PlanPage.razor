@@ -34,7 +34,7 @@
     public void Dispose() => Plan.Changed -= StateHasChanged;
 
     private bool ShowWarning =>
-        Plan.Filter is PlanFilter.All or PlanFilter.MultipleLocationsInDay;
+        FirstMultiLocation is not null && Plan.Filter is PlanFilter.All or PlanFilter.MultipleLocationsInDay;
 
     private PlanItem? FirstMultiLocation =>
         Plan.Items.FirstOrDefault(item => item.Status == PlanStatus.MultipleLocationsInDay);

@@ -9,9 +9,9 @@ public enum OperationMode
 /// <summary>Session settings: folders and operation mode. The top bar reads and writes this state.</summary>
 public sealed class WorkspaceState
 {
-    public string SourcePath { get; private set; } = @"D:\Import\Telefon_2026-12";
+    public string SourcePath { get; private set; } = string.Empty;
 
-    public string TargetPath { get; private set; } = @"E:\Rodzinne_Archiwum";
+    public string TargetPath { get; private set; } = string.Empty;
 
     public OperationMode Mode { get; private set; } = OperationMode.Copy;
 

@@ -1,39 +1,63 @@
 <aside class="editor" aria-label="@L["Editor_Label"]">
-    @if (Entry is { } entry)
+    @if (_draft is { } draft)
     {
         <div class="editor__header">
-            <h2 class="editor__title">@L["Editor_Title"]</h2>
-            <span class="pill pill--warn">@entry.Location · @Formatting.Day(entry.FirstDay)</span>
+            <h2 class="editor__title">@L[IsNew ? "Editor_NewTitle" : "Editor_Title"]</h2>
+            @if (Entry?.Kind == CalendarEntryKind.Proposal)
+            {
+                <span class="pill pill--warn">@L["Calendar_Proposal"]</span>
+            }
+            <button class="icon-button" aria-label="@L["Details_Close"]" @onclick="() => OnClose.InvokeAsync()">✕</button>
         </div>
 
         <div class="form-grid">
             <label class="field-label">@L["Editor_Start"]
-                <input class="field-input" value="@StartText(entry)" readonly />
+                <input type="date" class="field-input" @bind="draft.FirstDay" @bind:after="KeepRangeValid" />
             </label>
             <label class="field-label">@L["Editor_End"]
-                <input class="field-input" value="@EndText(entry)" readonly />
+                <input type="date" class="field-input" @bind="draft.LastDay" />
+            </label>
+            <label class="field-label">@L["Editor_StartTime"]
+                <input type="time" class="field-input" @bind="draft.StartTime" />
+            </label>
+            <label class="field-label">@L["Editor_EndTime"]
+                <input type="time" class="field-input" @bind="draft.EndTime" />
             </label>
         </div>
 
-        <label class="field-label">@L["Editor_EventTitle"]
-            <input class="field-input" value="@entry.Title" readonly />
+        <label class="field-label">@L["Editor_Place"]
+            <input class="field-input" @bind="draft.Location" @bind:event="oninput" />
         </label>
 
-        <label class="field-label">@L["Editor_Place"]
-            <input class="field-input" value="@entry.Location" readonly />
+        <label class="field-label">@L["Editor_EventTitle"]
+            <input class="field-input" @bind="draft.Title" @bind:event="oninput" />
         </label>
 
         <label class="field-label">@L["Editor_Note"]
-            <textarea class="field-input" rows="3" readonly>@entry.Note</textarea>
+            <textarea class="field-input" rows="3" @bind="draft.Note"></textarea>
         </label>
 
         <div class="editor__folder">
             <div class="muted small">@L["TargetFolder"]</div>
-            <div class="mono small">@FolderName(entry)</div>
-            <div class="muted small">@L["Editor_Matches"] <b>@L["FileCount", entry.FileCount]</b></div>
+            <div class="mono small">@EventNaming.Folder(draft.ToEntry())</div>
+            @if (!IsNew)
+            {
+                <div class="muted small">@L["Editor_Matches"] <b>@L["FileCount", Entry!.FileCount]</b></div>
+            }
         </div>
 
-        <button class="button button--primary button--block" disabled title="@L["ComingSoon_Calendar"]">@L["Editor_Save"]</button>
+        @if (Problem is { } problem)
+        {
+            <p class="editor__problem" role="status">@L[$"CalendarEntryProblem_{problem}"]</p>
+        }
+
+        <button class="button button--primary button--block" disabled="@(Problem is not null)"
+                @onclick="() => OnSave.InvokeAsync(draft.ToEntry())">@L["Editor_Save"]</button>
+
+        @if (!IsNew)
+        {
+            <button class="button button--outline button--block" @onclick="DeleteAsync">@L[_confirmDelete ? "Editor_ConfirmDelete" : "Editor_Delete"]</button>
+        }
     }
     else
     {
@@ -42,16 +66,55 @@
 </aside>
 
 @code {
+    private CalendarEntry? _shown;
+    private CalendarEntryDraft? _draft;
+    private bool _confirmDelete;
+
     [Parameter]
     public CalendarEntry? Entry { get; set; }
 
-    private static string StartText(CalendarEntry entry) =>
-        entry.StartTime is { } start ? $"{Formatting.Day(entry.FirstDay)} {Formatting.Time(start)}" : Formatting.Day(entry.FirstDay);
+    [Parameter]
+    public EventCallback<CalendarEntry> OnSave { get; set; }
 
-    private static string EndText(CalendarEntry entry) =>
-        entry.EndTime is { } end ? $"{Formatting.Day(entry.LastDay)} {Formatting.Time(end)}" : "—";
+    [Parameter]
+    public EventCallback<long> OnDelete { get; set; }
 
-    // Temporary: event folder naming will move to Core (CalendarResolver, step 5).
-    private static string FolderName(CalendarEntry entry) =>
-        $"{entry.FirstDay:yyyy}/{entry.FirstDay:MM}/{entry.FirstDay:yyyy-MM-dd}_{entry.Location.Replace(' ', '_')}/";
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private bool IsNew => Entry?.Id == 0;
+
+    private CalendarEntryProblem? Problem => _draft is null ? null : CalendarEntryRules.Validate(_draft.ToEntry());
+
+    protected override void OnParametersSet()
+    {
+        // Parent re-renders must not discard what the user is typing.
+        if (ReferenceEquals(_shown, Entry))
+        {
+            return;
+        }
+
+        _shown = Entry;
+        _draft = Entry is null ? null : new CalendarEntryDraft(Entry);
+        _confirmDelete = false;
+    }
+
+    private void KeepRangeValid()
+    {
+        if (_draft is { } draft && draft.LastDay < draft.FirstDay)
+        {
+            draft.LastDay = draft.FirstDay;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (!_confirmDelete)
+        {
+            _confirmDelete = true;
+            return;
+        }
+
+        await OnDelete.InvokeAsync(Entry!.Id);
+    }
 }

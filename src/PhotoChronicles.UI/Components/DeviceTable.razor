@@ -29,6 +29,10 @@
             }
         </tbody>
     </table>
+    @if (Devices.Count == 0)
+    {
+        <p class="empty-state">@L["Devices_Empty"]</p>
+    }
 </div>
 
 @code {

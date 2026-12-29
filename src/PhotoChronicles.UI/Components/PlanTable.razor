@@ -35,6 +35,10 @@
             }
         </tbody>
     </table>
+    @if (Items.Count == 0)
+    {
+        <p class="empty-state">@L["Plan_Empty"]</p>
+    }
 </div>
 
 @code {
