@@ -75,7 +75,12 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
 .path-field {
     display: flex; align-items: center; gap: 8px;
     background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 0 10px; height: 36px; min-width: 240px; flex: 1 1 240px;
+    padding: 0 10px; height: 36px; min-width: 240px; flex: 1 1 240px; position: relative;
+}
+.path-field--error { border-color: #f07178; margin-bottom: 18px; }
+.path-field__error {
+    position: absolute; left: 10px; right: 10px; top: 100%; padding-top: 3px;
+    color: #f07178; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .path-field__label { color: var(--muted); font-size: 12px; }
 .path-field__input {

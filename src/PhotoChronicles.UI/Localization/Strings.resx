@@ -15,8 +15,8 @@
   <data name="Calendar_NextMonth" xml:space="preserve"><value>Następny miesiąc</value></data>
   <data name="Calendar_PreviousMonth" xml:space="preserve"><value>Poprzedni miesiąc</value></data>
   <data name="Calendar_Proposal" xml:space="preserve"><value>Propozycja z GPS</value></data>
-  <data name="ComingSoon_Calendar" xml:space="preserve"><value>Krok 5 (kalendarz)</value></data>
-  <data name="ComingSoon_Edit" xml:space="preserve"><value>Edycja w kroku 5</value></data>
+  <data name="ComingSoon_Calendar" xml:space="preserve"><value>Wkrótce</value></data>
+  <data name="ComingSoon_Edit" xml:space="preserve"><value>Edycja pojawi się później</value></data>
   <data name="Counter_Duplicates" xml:space="preserve"><value>duplikaty</value></data>
   <data name="Counter_Files" xml:space="preserve"><value>plików</value></data>
   <data name="Counter_Warnings" xml:space="preserve"><value>ostrzeżenia</value></data>
@@ -53,7 +53,7 @@
   <data name="Devices_SingleFolder" xml:space="preserve"><value>Jeden folder + alias w nazwie</value></data>
   <data name="Devices_Subfolders" xml:space="preserve"><value>Podfoldery urządzeń</value></data>
   <data name="Devices_Title" xml:space="preserve"><value>Urządzenia</value></data>
-  <data name="DryRun_ComingSoon" xml:space="preserve"><value>Dry-Run zostanie podłączony w kroku 7</value></data>
+  <data name="DryRun_ComingSoon" xml:space="preserve"><value>Dry-Run pojawi się później</value></data>
   <data name="DryRun_Run" xml:space="preserve"><value>Uruchom Dry-Run</value></data>
   <data name="Edit" xml:space="preserve"><value>Edytuj</value></data>
   <data name="Editor_ConfirmDelete" xml:space="preserve"><value>Na pewno usunąć? Kliknij jeszcze raz</value></data>
@@ -77,6 +77,13 @@
   <data name="Nav_Plan" xml:space="preserve"><value>Lista (Dry-Run)</value></data>
   <data name="Nav_Views" xml:space="preserve"><value>Widoki</value></data>
   <data name="None" xml:space="preserve"><value>brak</value></data>
+  <data name="Folder_Browse" xml:space="preserve"><value>Wybierz…</value></data>
+  <data name="Folder_Placeholder" xml:space="preserve"><value>Pełna ścieżka do folderu</value></data>
+  <data name="FolderProblem_NotAbsolute" xml:space="preserve"><value>Podaj pełną ścieżkę do folderu</value></data>
+  <data name="FolderProblem_NotFound" xml:space="preserve"><value>Nie ma takiego folderu albo dysk jest odłączony</value></data>
+  <data name="FolderProblem_NotReadable" xml:space="preserve"><value>Brak dostępu do folderu</value></data>
+  <data name="FolderProblem_NotWritable" xml:space="preserve"><value>W tym folderze nie da się zapisywać</value></data>
+  <data name="FolderProblem_Overlapping" xml:space="preserve"><value>Źródło i cel nie mogą leżeć jeden w drugim</value></data>
   <data name="OperationMode" xml:space="preserve"><value>Tryb operacji</value></data>
   <data name="OperationMode_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="OperationMode_Move" xml:space="preserve"><value>Move</value></data>
@@ -111,7 +118,7 @@
   <data name="Target" xml:space="preserve"><value>Cel</value></data>
   <data name="TargetFolder" xml:space="preserve"><value>Folder docelowy</value></data>
   <data name="Undo" xml:space="preserve"><value>Cofnij (Undo)</value></data>
-  <data name="Undo_ComingSoon" xml:space="preserve"><value>Undo pojawi się w kroku 8</value></data>
+  <data name="Undo_ComingSoon" xml:space="preserve"><value>Cofanie pojawi się później</value></data>
   <data name="UnknownDevices_FilesInScan" xml:space="preserve"><value>{0} plików w tym skanie</value></data>
   <data name="UnknownDevices_Save" xml:space="preserve"><value>Zapisz alias</value></data>
   <data name="UnknownDevices_Title" xml:space="preserve"><value>Nowe urządzenia · {0}</value></data>

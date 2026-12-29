@@ -10,17 +10,8 @@
         <span class="brand__name">@L["App_Brand"]</span>
     </div>
 
-    <label class="path-field">
-        <span class="path-field__label">@L["Source"]</span>
-        <input class="path-field__input" value="@Workspace.SourcePath" aria-label="@L["SourceFolder"]"
-               @onchange="e => Workspace.SetSourcePath(e.Value?.ToString())" />
-    </label>
-
-    <label class="path-field">
-        <span class="path-field__label">@L["Target"]</span>
-        <input class="path-field__input" value="@Workspace.TargetPath" aria-label="@L["TargetFolder"]"
-               @onchange="e => Workspace.SetTargetPath(e.Value?.ToString())" />
-    </label>
+    <FolderField Role="FolderRole.Source" />
+    <FolderField Role="FolderRole.Target" />
 
     <div class="segmented" role="group" aria-label="@L["OperationMode"]">
         <button class="segmented__item @ActiveClass(OperationMode.Copy)" @onclick="() => Workspace.SetMode(OperationMode.Copy)">@L["OperationMode_Copy"]</button>
@@ -40,17 +31,21 @@
 </header>
 
 @code {
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        Workspace.Changed += StateHasChanged;
-        Plan.Changed += StateHasChanged;
+        Workspace.Changed += Refresh;
+        Plan.Changed += Refresh;
+        await Workspace.LoadAsync();
     }
 
     public void Dispose()
     {
-        Workspace.Changed -= StateHasChanged;
-        Plan.Changed -= StateHasChanged;
+        Workspace.Changed -= Refresh;
+        Plan.Changed -= Refresh;
     }
+
+    // Folder checks run in the background, so the event may come from another thread.
+    private void Refresh() => InvokeAsync(StateHasChanged);
 
     private string ActiveClass(OperationMode mode) => Workspace.Mode == mode ? "segmented__item--active" : string.Empty;
 }

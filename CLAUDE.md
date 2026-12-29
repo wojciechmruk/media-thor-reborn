@@ -22,6 +22,6 @@ Lokalna aplikacja .NET 10 do porządkowania rodzinnych zdjęć i filmów. Ustale
 ## Koszty
 - Większa zmiana: plan robi agent `planner` (tańszy model), koduje główna sesja (mocniejszy model).
 - Mała zmiana: bez planisty i bez innych agentów.
-- Czytaj potrzebne fragmenty plików. W trakcie pracy uruchamiaj testy zmienianego projektu, wszystkie raz na koniec.
+- Czytaj potrzebne fragmenty plików. W trakcie pracy uruchamiaj testy zmienianego projektu, wszystkie raz na koniec. Projekty testowe puszczaj równolegle: jeden `dotnet build`, potem `dotnet test --no-build` dla każdego naraz.
 - Bez przeglądarki: nie uruchamiaj podglądu, Playwrighta ani zrzutów ekranu, dopóki użytkownik o to nie poprosi. Sprawdzaj testami klas i metod.
 - Przeglądy i procesy z wieloma agentami tylko na prośbę użytkownika.

@@ -1,0 +1,41 @@
+@inject WorkspaceState Workspace
+@inject IFolderPicker Picker
+
+<div class="path-field @(Folder.Problem is null ? "" : "path-field--error")">
+    <span class="path-field__label">@L[Role.ToString()]</span>
+    <input class="path-field__input" value="@Folder.Path" list="@ListId" spellcheck="false"
+           aria-label="@L[$"{Role}Folder"]" aria-invalid="@(Folder.Problem is null ? "false" : "true")"
+           placeholder="@L["Folder_Placeholder"]"
+           @onchange="e => Workspace.SetFolderAsync(Role, e.Value?.ToString())" />
+    <datalist id="@ListId">
+        @foreach (var path in Folder.Recent)
+        {
+            <option value="@path"></option>
+        }
+    </datalist>
+    @if (Picker.IsAvailable)
+    {
+        <button class="button button--outline button--small" type="button" @onclick="PickAsync">@L["Folder_Browse"]</button>
+    }
+    @if (Folder.Problem is { } problem)
+    {
+        <span class="path-field__error" role="alert">@L[$"FolderProblem_{problem}"]</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public FolderRole Role { get; set; }
+
+    private FolderSelection Folder => Workspace.Folder(Role);
+
+    private string ListId => $"recent-{Role}";
+
+    private async Task PickAsync()
+    {
+        if (await Picker.PickAsync(L[$"{Role}Folder"], Folder.Path) is { } path)
+        {
+            await Workspace.SetFolderAsync(Role, path);
+        }
+    }
+}

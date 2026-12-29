@@ -1,3 +1,4 @@
+using PhotoChronicles.Core.Folders;
 using PhotoChronicles.Core.Metadata;
 using PhotoChronicles.Core.Models;
 using PhotoChronicles.Core.Scanning;
@@ -37,6 +38,10 @@ internal static class EnumText
         (ScannedFileKind.Photo, "photo"),
         (ScannedFileKind.Video, "video"),
         (ScannedFileKind.Companion, "companion"));
+
+    public static readonly EnumText<FolderRole> Folder = new(
+        (FolderRole.Source, "source"),
+        (FolderRole.Target, "target"));
 
     public static readonly EnumText<DateSource> Date = new(
         (DateSource.ExifOriginal, "exif_original"),
