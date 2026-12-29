@@ -1,10 +1,12 @@
 using PhotoChronicles.Core.Abstractions;
+using PhotoChronicles.Core.Calendar;
 
 namespace PhotoChronicles.Core.Planning;
 
 public sealed class Planner(
     IPlanRepository plan,
     ICalendarRepository calendar,
+    IFolderNameRepository folderNames,
     IDeviceRepository devices,
     ISettingsRepository settings) : IPlanner
 {
@@ -17,6 +19,12 @@ public sealed class Planner(
         await devices.AssignFilesAsync(cancellationToken);
 
         var files = await plan.GetInputsAsync(sourceRoot, cancellationToken);
+        var names = new FolderNameResolver(
+            sourceRoot,
+            await folderNames.GetAsync(cancellationToken),
+            files.Select(file => file.DeviceAlias).Distinct());
+        files = files.Select(file => file with { Label = names.Resolve(file.Path) }).ToList();
+
         var archived = targetRoot is null ? new HashSet<string>() : await plan.GetArchivedHashesAsync(targetRoot, cancellationToken);
         var rules = new PlanRules(
             await calendar.GetEntriesAsync(DateOnly.MinValue, DateOnly.MaxValue, cancellationToken),

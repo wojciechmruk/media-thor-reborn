@@ -1,3 +1,4 @@
+using PhotoChronicles.Core.Calendar;
 using PhotoChronicles.Core.Models;
 using PhotoChronicles.Core.Planning;
 
@@ -96,6 +97,42 @@ public sealed class PlanBuilderTests
                 [File(1, "a.jpg", Day)], Rules with { Events = [Event(7, "Siemiany"), Event(8, "Tynwald")] })[0].Status);
 
     [Fact]
+    public void Build_FolderWithName_NamesTheDay() =>
+        Assert.Equal(
+            [new(1, "2025/07/2025-07-28_Nad_morzem/a.jpg", PlanStatus.Ok, null, "Nad morzem")],
+            Build(File(1, "a.jpg", Day) with { Label = Label("Nad morzem") }));
+
+    [Fact]
+    public void Build_FolderWithPeriod_KeepsItTogetherOnlyForItsDays()
+    {
+        var label = Label("Morze") with { FirstDay = new DateOnly(2025, 7, 27), LastDay = new DateOnly(2025, 7, 29) };
+
+        Assert.Equal(
+            ["2025/07/2025-07-27_29_Morze/a.jpg", "2025/08/2025-08-28_Morze/b.jpg"],
+            Build(File(1, "a.jpg", Day) with { Label = label }, File(2, "b.jpg", Day.AddMonths(1)) with { Label = label })
+                .Select(item => item.TargetPath));
+    }
+
+    [Theory]
+    [InlineData("Morze", false, "2025/07/2025-07-27_29_Siemiany/a.jpg")]
+    [InlineData("Morze", true, "2025/07/2025-07-28_Morze/a.jpg")]
+    [InlineData("", true, "2025/07/2025-07-27_29_Siemiany/a.jpg")]
+    public void Build_EventAndFolderName_ManualNameWinsThenEvent(string name, bool isManual, string expected) =>
+        Assert.Equal(
+            expected,
+            PlanBuilder.Build(
+                [File(1, "a.jpg", Day) with { Label = Label(name) with { IsManual = isManual } }],
+                Rules with { Events = [Event(7, "Siemiany")] })[0].TargetPath);
+
+    [Fact]
+    public void Build_IdenticalFiles_PrefersTheOneFromNamedFolder() =>
+        Assert.Equal(
+            [PlanStatus.Duplicate, PlanStatus.Ok],
+            Build(
+                File(1, "a.jpg", Day) with { Sha256 = "x" },
+                File(2, "a (copy).jpg", Day) with { Sha256 = "x", Label = Label("Morze") }).Select(item => item.Status));
+
+    [Fact]
     public void Build_KnownDevice_GetsSubfolder() =>
         Assert.Equal(
             "2025/07/2025-07-28/Zolty_GoPro/a.mp4",
@@ -124,6 +161,8 @@ public sealed class PlanBuilderTests
     // Every file has its own content unless a test says otherwise.
     private static PlanInput File(long id, string name, DateTime? date, long? companionOf = null) =>
         new(id, name, date, $"hash-{id}", CompanionOfId: companionOf);
+
+    private static FolderLabel Label(string name) => new("/photos/folder", name, IsManual: false);
 
     private static CalendarEntry Event(long id, string title) => new(
         id, new DateOnly(2025, 7, 27), new DateOnly(2025, 7, 29), null, null, title, "", null,

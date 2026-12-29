@@ -13,6 +13,7 @@ public sealed class LibraryState(
     IFolderScanner scanner,
     IPlanner planner,
     IPlanRepository repository,
+    IFolderNameRepository folderNames,
     TimeProvider timeProvider) : IDisposable
 {
     private CancellationTokenSource? _scan;
@@ -108,6 +109,13 @@ public sealed class LibraryState(
     public async Task KeepCopyAsync(long fileId)
     {
         await repository.SetPreferredAsync(fileId);
+        await RefreshAsync();
+    }
+
+    /// <summary>Names all files of a source folder. Null returns to the automatic name.</summary>
+    public async Task SetFolderNameAsync(string folder, string? name)
+    {
+        await folderNames.SetAsync(folder, name);
         await RefreshAsync();
     }
 

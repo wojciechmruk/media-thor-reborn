@@ -27,7 +27,7 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
                    f.device_model, f.latitude, f.longitude, f.plan_status, f.is_included, f.width, f.height,
                    coalesce(f.target_path_override, f.target_path) AS target_path,
                    d.alias, {ClockOffset},
-                   e.title, e.location
+                   e.title, e.location, f.folder_label
             FROM files f
             LEFT JOIN device_profiles d ON d.id = f.device_profile_id
             LEFT JOIN calendar_events e ON e.id = f.calendar_event_id
@@ -62,7 +62,8 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
                     reader.Text("sha256"),
                     reader.Text("alias"),
                     reader.IntegerOrNull("companion_of_id"),
-                    reader.Integer("is_preferred") == 1)),
+                    reader.Integer("is_preferred") == 1,
+                    reader.Text("path"))),
             cancellationToken);
 
         return rows.Where(row => WorkFolders.IsSourceFile(row.Path, sourceRoot)).Select(row => row.Input).ToList();
@@ -92,13 +93,15 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
                 {
                     await transaction.ExecuteAsync(
                         """
-                        UPDATE files SET target_path = $target, plan_status = $status, calendar_event_id = $event
+                        UPDATE files SET target_path = $target, plan_status = $status, calendar_event_id = $event,
+                            folder_label = $label
                         WHERE id = $id AND (target_path IS NOT $target OR plan_status IS NOT $status
-                            OR calendar_event_id IS NOT $event)
+                            OR calendar_event_id IS NOT $event OR folder_label IS NOT $label)
                         """,
                         ("$id", decision.Id),
                         ("$target", decision.TargetPath),
                         ("$event", decision.EventId),
+                        ("$label", decision.FolderLabel),
                         ("$status", EnumText.Status.ToText(decision.Status)));
                 }
             },
@@ -154,7 +157,7 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
             reader.TextOrNull("date_best_source") is { } source ? EnumText.Date.ToValue(source) : null,
             reader.Text("alias"),
             reader.Text("device_model"),
-            EventNaming.DisplayName(reader.TextOrNull("location"), reader.TextOrNull("title")),
+            reader.TextOrNull("folder_label") ?? EventNaming.DisplayName(reader.TextOrNull("location"), reader.TextOrNull("title")),
             reader.Text("target_path"),
             EnumText.Status.ToValue(reader.Text("plan_status")),
             reader.Integer("is_included") == 1,

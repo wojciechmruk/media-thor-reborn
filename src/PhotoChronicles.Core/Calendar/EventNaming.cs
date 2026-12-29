@@ -12,12 +12,16 @@ public static class EventNaming
         string.Join(" · ", NameParts(location, title));
 
     /// <summary>For example "2026/12/2026-12-05_Portlaoise_Zawody_BJJ/".</summary>
-    public static string Folder(CalendarEntry entry)
-    {
-        var parts = NameParts(entry.Location, entry.Title).Select(FolderText).Where(part => part.Length > 0);
-        var name = string.Join('_', parts.Prepend(DateRange(entry.FirstDay, entry.LastDay)));
+    public static string Folder(CalendarEntry entry) =>
+        Folder(entry.FirstDay, entry.LastDay, NameParts(entry.Location, entry.Title));
 
-        return string.Create(CultureInfo.InvariantCulture, $"{entry.FirstDay:yyyy}/{entry.FirstDay:MM}/{name}/");
+    /// <summary>Folder of a period; without names for example "2026/12/2026-12-05/".</summary>
+    public static string Folder(DateOnly first, DateOnly last, params IEnumerable<string> names)
+    {
+        var parts = names.Select(FolderText).Where(part => part.Length > 0);
+        var name = string.Join('_', parts.Prepend(DateRange(first, last)));
+
+        return string.Create(CultureInfo.InvariantCulture, $"{first:yyyy}/{first:MM}/{name}/");
     }
 
     /// <summary>Plain ASCII-like text, safe as a folder name on Windows, Linux and network shares alike.</summary>

@@ -42,10 +42,33 @@ public sealed class PlanTests : DatabaseTest
             "original (copy).jpg", Assert.Single(items.Values, item => item.Status == PlanStatus.Duplicate).FileName);
         var planned = TestMediaCatalog.All.Where(testCase => items[testCase.RelativePath].Status != PlanStatus.Duplicate);
         Assert.All(planned, testCase => Assert.StartsWith(
-            FormattableString.Invariant($"{testCase.Expected.Date:yyyy}/{testCase.Expected.Date:MM}/{testCase.Expected.Date:yyyy-MM-dd}/"),
+            FormattableString.Invariant($"{testCase.Expected.Date:yyyy}/{testCase.Expected.Date:MM}/{testCase.Expected.Date:yyyy-MM-dd}"),
             items[testCase.RelativePath].TargetPath));
         Assert.Distinct(
             planned.Select(testCase => items[testCase.RelativePath].TargetPath), StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Rebuild_FolderName_IsUsedUntilTheUserChangesIt()
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_source, "02", "wakacje_nad_morzem")).FullName;
+        File.WriteAllText(Path.Combine(folder, "IMG_20250728_091643.jpg"), "photo");
+        var names = _services.GetRequiredService<IFolderNameRepository>();
+
+        await AssertPlannedAsync("Wakacje nad morzem", "2025/07/2025-07-28_Wakacje_nad_morzem/IMG_20250728_091643.jpg");
+        await names.SetAsync(folder, " Łeba ");
+        await AssertPlannedAsync("Łeba", "2025/07/2025-07-28_Leba/IMG_20250728_091643.jpg");
+        await names.SetAsync(folder, "");
+        await AssertPlannedAsync("", "2025/07/2025-07-28/IMG_20250728_091643.jpg");
+        await names.SetAsync(folder, null);
+        await AssertPlannedAsync("Wakacje nad morzem", "2025/07/2025-07-28_Wakacje_nad_morzem/IMG_20250728_091643.jpg");
+
+        async Task AssertPlannedAsync(string name, string target)
+        {
+            await ScanAndPlanAsync();
+            var item = (await Plan.GetPlanAsync(_source)).Single();
+            Assert.Equal((name, target), (item.EventName, item.TargetPath));
+        }
     }
 
     [Fact]
@@ -69,7 +92,7 @@ public sealed class PlanTests : DatabaseTest
         await ScanAndPlanAsync();
 
         var item = (await Plan.GetPlanAsync(_source)).Single();
-        Assert.Equal((DateSource.Manual, "1999/12/1999-12-31/Phone/IMG_20250728_091643.jpg"), (item.DateSource, item.TargetPath));
+        Assert.Equal((DateSource.Manual, "1999/12/1999-12-31_Basic/Phone/IMG_20250728_091643.jpg"), (item.DateSource, item.TargetPath));
         Assert.Contains(await Plan.GetDatesAsync(id), date => date.Source == DateSource.ExifOriginal);
     }
 
@@ -78,14 +101,14 @@ public sealed class PlanTests : DatabaseTest
     {
         var target = Path.Combine(TempPath, "target");
         TestMediaWriter.Write(_source, TestMediaCatalog.All[0]);
-        Directory.CreateDirectory(Path.Combine(target, "2025", "07", "2025-07-28"));
-        File.WriteAllText(Path.Combine(target, "2025", "07", "2025-07-28", "IMG_20250728_091643.jpg"), "other");
+        Directory.CreateDirectory(Path.Combine(target, "2025", "07", "2025-07-28_Basic"));
+        File.WriteAllText(Path.Combine(target, "2025", "07", "2025-07-28_Basic", "IMG_20250728_091643.jpg"), "other");
 
         await ScanAndPlanAsync(target);
 
         var item = (await Plan.GetPlanAsync(_source)).Single();
         Assert.Equal(
-            (PlanStatus.Conflict, "2025/07/2025-07-28/IMG_20250728_091643_2.jpg"), (item.Status, item.TargetPath));
+            (PlanStatus.Conflict, "2025/07/2025-07-28_Basic/IMG_20250728_091643_2.jpg"), (item.Status, item.TargetPath));
     }
 
     [Fact]
@@ -126,7 +149,7 @@ public sealed class PlanTests : DatabaseTest
 
         await ScanAndPlanAsync();
 
-        Assert.StartsWith("2025/07/2025-07-28/", (await Plan.GetPlanAsync(_source)).Single().TargetPath);
+        Assert.StartsWith("2025/07/2025-07-28_Time_zone/", (await Plan.GetPlanAsync(_source)).Single().TargetPath);
     }
 
     [Fact]
@@ -152,7 +175,7 @@ public sealed class PlanTests : DatabaseTest
 
         await ScanAndPlanAsync();
 
-        Assert.Equal("2025/07/2025-07-28/2025-07-28_091643.jpg", (await Plan.GetPlanAsync(_source)).Single().TargetPath);
+        Assert.Equal("2025/07/2025-07-28_Basic/2025-07-28_091643.jpg", (await Plan.GetPlanAsync(_source)).Single().TargetPath);
     }
 
     private static DeviceProfile Phone { get; } =

@@ -43,7 +43,7 @@ public sealed class ExecutionTests : DatabaseTest
         Assert.Empty(result.Failures);
         Assert.Equal((1, 2), (result.CopiedFiles, result.SetAsideFiles));
         Assert.Equal(
-            ["_Originals/copies/IMG_20250728_091643 (1).jpg", "_Originals/trip/IMG_20250728_091643.jpg", SortedPhoto],
+            ["_Originals/copies/IMG_20250728_091643 (1).jpg", "_Originals/telefon/IMG_20250728_091643.jpg", SortedPhoto],
             Files());
         Assert.Equal("photo", Read(SortedPhoto));
     }
@@ -56,7 +56,7 @@ public sealed class ExecutionTests : DatabaseTest
 
         await Executor.ExecuteAsync(_source, Target, ExecutionMode.Copy);
 
-        Assert.Equal([SortedPhoto, "copies/IMG_20250728_091643 (1).jpg", "trip/IMG_20250728_091643.jpg"], Files());
+        Assert.Equal([SortedPhoto, "copies/IMG_20250728_091643 (1).jpg", "telefon/IMG_20250728_091643.jpg"], Files());
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public sealed class ExecutionTests : DatabaseTest
         var result = await Executor.ExecuteAsync(_source, Target, ExecutionMode.SetAside);
 
         Assert.Single(result.Failures);
-        Assert.Equal([SortedPhoto, "copies/IMG_20250728_091643 (1).jpg", "trip/IMG_20250728_091643.jpg"], Files());
+        Assert.Equal([SortedPhoto, "copies/IMG_20250728_091643 (1).jpg", "telefon/IMG_20250728_091643.jpg"], Files());
         Assert.Equal("somebody else's file", Read(SortedPhoto));
     }
 
@@ -143,7 +143,7 @@ public sealed class ExecutionTests : DatabaseTest
         await ScanAndPlanAsync();
 
         Assert.Equal((2, 1, 0), (result.RestoredFiles, result.RemovedCopies, result.Failures.Count));
-        Assert.Equal(["copies/IMG_20250728_091643 (1).jpg", "trip/IMG_20250728_091643.jpg"], Files());
+        Assert.Equal(["copies/IMG_20250728_091643 (1).jpg", "telefon/IMG_20250728_091643.jpg"], Files());
         Assert.Equal(before.Select(Summary), (await Plan.GetPlanAsync(_source)).Select(Summary));
         Assert.Null(await Log.GetLastSessionAsync());
 
@@ -211,7 +211,7 @@ public sealed class ExecutionTests : DatabaseTest
 
     private void AddPhotoWithDuplicate()
     {
-        Add("trip/IMG_20250728_091643.jpg", "photo");
+        Add("telefon/IMG_20250728_091643.jpg", "photo");
         Add("copies/IMG_20250728_091643 (1).jpg", "photo");
     }
 

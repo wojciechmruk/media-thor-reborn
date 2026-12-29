@@ -8,6 +8,7 @@ namespace PhotoChronicles.Core.Planning;
 /// <param name="Sha256">Content hash; equal hashes mean identical files.</param>
 /// <param name="CompanionOfId">The video this file belongs to; companions follow it.</param>
 /// <param name="IsPreferred">Chosen by the user among identical files.</param>
+/// <param name="Label">Name taken from the source folder.</param>
 public sealed record PlanInput(
     long Id,
     string FileName,
@@ -15,10 +16,13 @@ public sealed record PlanInput(
     string Sha256,
     string DeviceAlias = "",
     long? CompanionOfId = null,
-    bool IsPreferred = false);
+    bool IsPreferred = false,
+    string Path = "",
+    FolderLabel? Label = null);
 
+/// <param name="FolderLabel">Name of the source folder, when it was used instead of a calendar event.</param>
 /// <param name="TargetPath">Relative to the target folder, with '/' separators; null for files left where they are.</param>
-public sealed record PlanDecision(long Id, string? TargetPath, PlanStatus Status, long? EventId = null);
+public sealed record PlanDecision(long Id, string? TargetPath, PlanStatus Status, long? EventId = null, string? FolderLabel = null);
 
 public sealed record PlanRules(
     IReadOnlyCollection<CalendarEntry> Events,
@@ -70,9 +74,9 @@ public sealed class PlanBuilder
         bool IsAttached(PlanInput file) => file.CompanionOfId is { } owner && ids.Contains(owner);
     }
 
-    // The choice of the user comes first. Copies usually have longer names: "IMG_1 (copy).jpg", "IMG_1(1).jpg".
+    // The choice of the user comes first, then a copy from a folder with a meaningful name. Copies usually have longer names: "IMG_1 (copy).jpg", "IMG_1(1).jpg".
     private static PlanInput ChooseOriginal(IEnumerable<PlanInput> identical) =>
-        identical.MinBy(file => (file.IsPreferred ? 0 : 1, file.FileName.Length))!;
+        identical.MinBy(file => (file.IsPreferred ? 0 : 1, file.Label is { Name.Length: > 0 } ? 0 : 1, file.FileName.Length))!;
 
     private void Skip(IReadOnlyList<PlanInput> group)
     {
@@ -85,8 +89,8 @@ public sealed class PlanBuilder
     private void Place(IReadOnlyList<PlanInput> group)
     {
         var owner = group[0];
-        var match = owner.Date is { } date ? CalendarResolver.Resolve(date, _rules.Events) : null;
-        var folder = Folder(owner, match?.Entry);
+        var (match, label) = FindName(owner);
+        var folder = Folder(owner, match?.Entry, label);
 
         // A video and its companions get the same suffix, otherwise they would no longer match by name.
         var number = 1;
@@ -103,22 +107,43 @@ public sealed class PlanBuilder
         {
             var target = folder + FileName(file, owner, number);
             _taken.Add(target);
-            _decisions[file.Id] = new PlanDecision(file.Id, target, status, match?.Entry.Id);
+            _decisions[file.Id] = new PlanDecision(file.Id, target, status, match?.Entry.Id, label?.Name);
         }
+    }
+
+    // A name entered for the folder wins, then the calendar, then the folder name itself.
+    private (EventMatch? Match, FolderLabel? Label) FindName(PlanInput file)
+    {
+        if (file.Date is not { } date)
+        {
+            return (null, null);
+        }
+
+        var label = file.Label is { Name.Length: > 0 } named ? named : null;
+        if (label is { IsManual: true })
+        {
+            return (null, label);
+        }
+
+        var match = CalendarResolver.Resolve(date, _rules.Events);
+        return (match, match is null ? label : null);
     }
 
     private bool IsTaken(string target) => _taken.Contains(target) || _rules.ExistsInTarget(target);
 
-    private string Folder(PlanInput file, CalendarEntry? entry)
+    private string Folder(PlanInput file, CalendarEntry? entry, FolderLabel? label)
     {
-        if (file.Date is not { } day)
+        if (file.Date is not { } date)
         {
             return ReviewFolder;
         }
 
-        var folder = entry is not null
-            ? EventNaming.Folder(entry)
-            : string.Create(CultureInfo.InvariantCulture, $"{day:yyyy}/{day:MM}/{day:yyyy-MM-dd}/");
+        var day = DateOnly.FromDateTime(date);
+        var folder = entry is not null ? EventNaming.Folder(entry)
+            : label is null ? EventNaming.Folder(day, day)
+            : label is { FirstDay: { } first, LastDay: { } last } && first <= day && day <= last
+                ? EventNaming.Folder(first, last, label.Name)
+            : EventNaming.Folder(day, day, label.Name);
         var device = EventNaming.FolderText(file.DeviceAlias);
         return _rules.Layout == TargetLayout.DeviceSubfolders && device.Length > 0 ? $"{folder}{device}/" : folder;
     }

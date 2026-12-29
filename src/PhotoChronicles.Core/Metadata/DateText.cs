@@ -27,6 +27,9 @@ public static partial class DateText
         return null;
     }
 
+    /// <summary>Replaces every date and time with a space.</summary>
+    public static string Remove(string text) => DatePattern().Replace(text, " ");
+
     private static bool TryParse(string text, string format, out DateTime value) =>
         DateTime.TryParseExact(text, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out value);
 

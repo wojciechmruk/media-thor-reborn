@@ -1,0 +1,49 @@
+@inject IFolderNameRepository Repository
+@inject LibraryState Library
+@inject PlanState Plan
+@inject WorkspaceState Workspace
+
+@if (_folder.Length > 0)
+{
+    <div class="date-editor">
+        <label class="field-label">
+            @L["FolderName_Title"]
+            <input class="field-input" placeholder="@L["FolderName_None"]" @bind="_name" />
+        </label>
+        <span class="muted small">@L["FolderName_Scope"] <span class="mono">@_folder</span></span>
+        <div class="date-editor__actions">
+            <button class="button button--outline button--small" @onclick="() => Library.SetFolderNameAsync(_folder, _name)">@L["FolderName_Save"]</button>
+            @if (_isManual)
+            {
+                <button class="button button--ghost button--small" @onclick="() => Library.SetFolderNameAsync(_folder, null)">@L["FolderName_Restore"]</button>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private string _folder = string.Empty;
+    private string _name = string.Empty;
+    private bool _isManual;
+    private PlanItem? _shown;
+
+    [Parameter, EditorRequired]
+    public PlanItem Item { get; set; } = null!;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // The plan creates new items when it changes; other changes must not wipe out a name being typed.
+        if (ReferenceEquals(_shown, Item))
+        {
+            return;
+        }
+
+        _shown = Item;
+        var resolver = new FolderNameResolver(
+            Workspace.SourcePath, await Repository.GetAsync(), Plan.Items.Select(item => item.DeviceAlias).Distinct());
+        var label = resolver.Resolve(Item.SourcePath);
+        _folder = label?.Folder ?? Path.GetDirectoryName(Item.SourcePath) ?? string.Empty;
+        _name = label?.Name ?? string.Empty;
+        _isManual = label is { IsManual: true };
+    }
+}

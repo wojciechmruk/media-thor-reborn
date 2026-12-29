@@ -128,6 +128,11 @@
   <data name="Undo_Confirm" xml:space="preserve"><value>Really undo?</value></data>
   <data name="Details_KeepThis" xml:space="preserve"><value>Keep this version</value></data>
   <data name="Details_KeptCopy" xml:space="preserve"><value>This version is kept</value></data>
+  <data name="FolderName_Title" xml:space="preserve"><value>Event name from the folder</value></data>
+  <data name="FolderName_None" xml:space="preserve"><value>no name, only the date</value></data>
+  <data name="FolderName_Scope" xml:space="preserve"><value>Applies to folder:</value></data>
+  <data name="FolderName_Save" xml:space="preserve"><value>Save for the whole folder</value></data>
+  <data name="FolderName_Restore" xml:space="preserve"><value>Restore automatic</value></data>
   <data name="OperationMode" xml:space="preserve"><value>Operation mode</value></data>
   <data name="OperationMode_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Page not found.</value></data>
