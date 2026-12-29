@@ -88,6 +88,43 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
     color: var(--text); font-family: var(--font-mono); font-size: 12px;
 }
 
+.path-field { padding-right: 3px; }
+.path-field__browse { min-height: 28px; }
+
+/* Dialog with folders */
+.dialog-backdrop {
+    position: fixed; inset: 0; z-index: 100; padding: 24px;
+    display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6);
+}
+.dialog {
+    display: flex; flex-direction: column; width: min(860px, 100%); height: min(620px, 100%);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; outline: none;
+}
+.dialog__header, .dialog__footer { display: flex; align-items: center; gap: 12px; padding: 14px 18px; }
+.dialog__header { justify-content: space-between; border-bottom: 1px solid var(--border); }
+.dialog__footer { border-top: 1px solid var(--border); }
+.dialog__title { margin: 0; font-size: 16px; font-weight: 600; }
+.dialog__choice { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.6; }
+.dialog__body { display: flex; flex: 1; min-height: 0; }
+.folder-shortcuts {
+    flex: 0 0 200px; padding: 10px; overflow-y: auto;
+    background: var(--panel-alt); border-right: 1px solid var(--border);
+}
+.folder-shortcuts__title { display: block; padding: 12px 10px 4px; }
+.folder-browser { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.folder-trail {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    padding: 10px 16px; border-bottom: 1px solid var(--border-soft);
+}
+.folder-list { flex: 1; padding: 8px; overflow-y: auto; }
+.folder-row {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px;
+    border: 0; border-radius: 6px; background: transparent; color: var(--text);
+    font-size: 13px; text-align: left; overflow-wrap: anywhere; cursor: pointer;
+}
+.folder-row:hover, .folder-row:focus-visible { background: #1f2430; }
+.folder-row svg { flex: none; color: var(--accent); }
+
 /* Segmented control */
 .segmented {
     display: flex; background: var(--bg); border: 1px solid var(--border);

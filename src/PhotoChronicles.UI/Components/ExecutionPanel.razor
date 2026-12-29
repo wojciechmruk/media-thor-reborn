@@ -19,7 +19,14 @@
     {
         <div class="execution-panel__text">
             <b>@L["Execution_Summary", Execution.Summary.Files, Formatting.Size(Execution.Summary.Bytes), Execution.Summary.Duplicates]</b>
-            <div class="muted small">@L["Execution_Target"] <span class="mono">@Workspace.TargetPath</span></div>
+            @if (Workspace.TargetPath.Length > 0)
+            {
+                <div class="muted small">@L["Execution_Target"] <span class="mono">@Workspace.TargetPath</span></div>
+            }
+            else
+            {
+                <div class="muted small">@L["Execution_NoSource"]</div>
+            }
             @if (Workspace.Mode == ExecutionMode.SetAside && Workspace.SourcePath.Length > 0)
             {
                 <div class="muted small">@L["Execution_Originals"] <span class="mono">@WorkFolders.Originals(Workspace.SourcePath)</span></div>

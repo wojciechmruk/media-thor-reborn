@@ -71,7 +71,6 @@
   <data name="Nav_Views" xml:space="preserve"><value>Views</value></data>
   <data name="None" xml:space="preserve"><value>none</value></data>
   <data name="Folder_Browse" xml:space="preserve"><value>Browse…</value></data>
-  <data name="Folder_Placeholder" xml:space="preserve"><value>Full folder path</value></data>
   <data name="FolderProblem_NotAbsolute" xml:space="preserve"><value>Enter the full folder path</value></data>
   <data name="FolderProblem_NotFound" xml:space="preserve"><value>The folder does not exist or its drive is disconnected</value></data>
   <data name="FolderProblem_NotReadable" xml:space="preserve"><value>No access to the folder</value></data>
@@ -140,6 +139,15 @@
   <data name="Places_Name" xml:space="preserve"><value>Place from GPS</value></data>
   <data name="Places_Scope" xml:space="preserve"><value>Applies to photos from this area.</value></data>
   <data name="Places_Save" xml:space="preserve"><value>Save place</value></data>
+  <data name="Folder_SourcePlaceholder" xml:space="preserve"><value>Choose the folder with photos</value></data>
+  <data name="Folder_TargetPlaceholder" xml:space="preserve"><value>Optional, by default _Sorted in the source</value></data>
+  <data name="Folder_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Folder_Choose" xml:space="preserve"><value>Choose this folder</value></data>
+  <data name="Folder_Recent" xml:space="preserve"><value>Recently used</value></data>
+  <data name="Folder_Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="Folder_NoSubfolders" xml:space="preserve"><value>No subfolders</value></data>
+  <data name="Folder_MediaCount" xml:space="preserve"><value>Photos and videos directly in this folder: {0}</value></data>
+  <data name="Execution_NoSource" xml:space="preserve"><value>Start by choosing the source folder at the top.</value></data>
   <data name="OperationMode" xml:space="preserve"><value>Operation mode</value></data>
   <data name="OperationMode_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Page not found.</value></data>

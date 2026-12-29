@@ -9,7 +9,7 @@ public interface IFolderPicker
     Task<string?> PickAsync(string title, string initialPath);
 }
 
-/// <summary>Used by hosts without a dialog; the path is then typed in.</summary>
+/// <summary>Used by hosts without a system dialog; the built-in one is shown instead.</summary>
 public sealed class NoFolderPicker : IFolderPicker
 {
     public bool IsAvailable => false;

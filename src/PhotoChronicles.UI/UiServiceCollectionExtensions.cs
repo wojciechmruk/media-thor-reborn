@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using PhotoChronicles.Core.Abstractions;
+using PhotoChronicles.Core.Folders;
 using PhotoChronicles.UI.Folders;
 using PhotoChronicles.UI.State;
 
@@ -17,6 +19,7 @@ public static class UiServiceCollectionExtensions
             .AddLocalization()
             .AddSingleton(TimeProvider.System)
             .AddSingleton<OperationGate>()
+            .AddSingleton<IFolderBrowser, FolderBrowser>()
             .AddSingleton<IFolderPicker, NoFolderPicker>()
             .AddScoped<PlanState>()
             .AddScoped<WorkspaceState>()

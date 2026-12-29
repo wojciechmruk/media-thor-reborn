@@ -1,0 +1,105 @@
+@inject IFolderBrowser Browser
+
+<div class="dialog-backdrop" @onclick="OnClose">
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="@Title" tabindex="-1" @ref="_dialog"
+         @onclick:stopPropagation="true" @onkeydown="CloseOnEscape">
+        <div class="dialog__header">
+            <h2 class="dialog__title">@Title</h2>
+            <button class="icon-button" type="button" aria-label="@L["Folder_Cancel"]" @onclick="OnClose">✕</button>
+        </div>
+
+        <div class="dialog__body">
+            <nav class="folder-shortcuts" aria-label="@L["Folder_Shortcuts"]">
+                @foreach (var link in _shortcuts)
+                {
+                    <button class="folder-row" type="button" title="@link.Path" @onclick="() => OpenAsync(link.Path)">@link.Name</button>
+                }
+                @if (Recent.Count > 0)
+                {
+                    <span class="muted small folder-shortcuts__title">@L["Folder_Recent"]</span>
+                    @foreach (var path in Recent)
+                    {
+                        <button class="folder-row" type="button" title="@path" @onclick="() => OpenAsync(path)">@(Path.GetFileName(path) is { Length: > 0 } name ? name : path)</button>
+                    }
+                }
+            </nav>
+
+            <div class="folder-browser">
+                @if (_listing is { } listing)
+                {
+                    <div class="folder-trail">
+                        @foreach (var link in listing.Trail)
+                        {
+                            <button class="link-button mono" type="button" @onclick="() => OpenAsync(link.Path)">@link.Name</button>
+                            <span class="muted" aria-hidden="true">›</span>
+                        }
+                    </div>
+                    <div class="folder-list">
+                        @foreach (var folder in listing.Folders)
+                        {
+                            <button class="folder-row" type="button" @key="folder.Path" @onclick="() => OpenAsync(folder.Path)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+                                @folder.Name
+                            </button>
+                        }
+                        @if (listing.Folders.Count == 0)
+                        {
+                            <p class="empty-state">@L[listing.IsReadable ? "Folder_NoSubfolders" : "FolderProblem_NotReadable"]</p>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="dialog__footer">
+            <div class="dialog__choice">
+                <div class="mono">@_listing?.Path</div>
+                <div class="muted small">@L["Folder_MediaCount", _listing?.MediaCount ?? 0]</div>
+            </div>
+            <button class="button button--outline" type="button" @onclick="OnClose">@L["Folder_Cancel"]</button>
+            <button class="button button--primary" type="button" disabled="@(_listing is not { IsReadable: true })" @onclick="ChooseAsync">@L["Folder_Choose"]</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ElementReference _dialog;
+    private IReadOnlyList<FolderLink> _shortcuts = [];
+    private FolderListing? _listing;
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string InitialPath { get; set; } = string.Empty;
+
+    [Parameter]
+    public IReadOnlyList<string> Recent { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<string> OnChoose { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _shortcuts = await Task.Run(Browser.GetShortcuts);
+        await OpenAsync(InitialPath);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await _dialog.FocusAsync();
+        }
+    }
+
+    // A sleeping disk or a network share may need a while to answer.
+    private async Task OpenAsync(string path) => _listing = await Task.Run(() => Browser.Open(path));
+
+    private Task ChooseAsync() => _listing is { } listing ? OnChoose.InvokeAsync(listing.Path) : Task.CompletedTask;
+
+    private Task CloseOnEscape(KeyboardEventArgs args) => args.Key == "Escape" ? OnClose.InvokeAsync() : Task.CompletedTask;
+}
