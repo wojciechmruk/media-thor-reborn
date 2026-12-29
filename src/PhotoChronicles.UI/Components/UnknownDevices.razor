@@ -1,0 +1,30 @@
+@if (Devices.Count > 0)
+{
+    <section class="unknown-devices" aria-labelledby="unknown-devices-title">
+        <h2 id="unknown-devices-title" class="unknown-devices__title">Nowe urządzenia · @Devices.Count</h2>
+
+        @foreach (var device in Devices)
+        {
+            <div class="unknown-row">
+                <div class="unknown-row__name">
+                    <div class="mono">@device.RawName</div>
+                    <div class="muted small">@device.FileCount plików w tym skanie</div>
+                </div>
+                <input class="field-input" placeholder="Alias, np. Ania_Telefon" aria-label="Alias" value="@device.SuggestedAlias" />
+                <select class="field-input" aria-label="Kategoria">
+                    <option>Telefon</option>
+                    <option>Aparat</option>
+                    <option>GoPro</option>
+                    <option>Dron</option>
+                    <option>Komunikator</option>
+                </select>
+                <button class="button button--primary button--small" disabled title="Edycja w kroku 5">Zapisz alias</button>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<UnknownDevice> Devices { get; set; } = [];
+}

@@ -1,0 +1,59 @@
+<div class="calendar-grid" role="grid" aria-label="Kalendarz miesiąca">
+    @foreach (var weekday in _weekdays)
+    {
+        <div class="calendar-grid__weekday" role="columnheader">@weekday</div>
+    }
+
+    @foreach (var day in Days)
+    {
+        <div class="calendar-day @DayClass(day)" role="gridcell">
+            <div class="calendar-day__header">
+                <span class="calendar-day__number @(day.Date == Today ? "calendar-day__number--today" : string.Empty)">@day.Date.Day</span>
+            </div>
+            @foreach (var dayEvent in day.Events)
+            {
+                <button class="event @EventClass(dayEvent)" @onclick="() => OnSelect.InvokeAsync(dayEvent.Entry)">
+                    @(dayEvent.IsContinuation ? "→ " : string.Empty)@dayEvent.Entry.Title
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly string[] _weekdays = ["Pon", "Wt", "Śr", "Czw", "Pt", "Sob", "Nd"];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<CalendarDay> Days { get; set; } = [];
+
+    [Parameter]
+    public DateOnly Today { get; set; }
+
+    [Parameter]
+    public CalendarEntry? SelectedEntry { get; set; }
+
+    [Parameter]
+    public EventCallback<CalendarEntry> OnSelect { get; set; }
+
+    private string DayClass(CalendarDay day) => day.IsInMonth ? "calendar-day--in" : "calendar-day--out";
+
+    private string EventClass(CalendarDayEvent dayEvent)
+    {
+        var classes = new List<string>
+        {
+            dayEvent.Entry.Kind == CalendarEntryKind.Proposal ? "event--proposal" : "event--approved",
+        };
+
+        if (dayEvent.Entry == SelectedEntry)
+        {
+            classes.Add("event--selected");
+        }
+
+        if (dayEvent.IsContinuation)
+        {
+            classes.Add("event--continuation");
+        }
+
+        return string.Join(' ', classes);
+    }
+}

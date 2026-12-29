@@ -1,0 +1,49 @@
+@page "/"
+@inject PlanState Plan
+@inject IPlanRepository Repository
+@implements IDisposable
+
+<div class="plan-page">
+    <section class="plan-main">
+        <FilterBar />
+
+        <WarningBanner Visible="ShowWarning" Title="@WarningTitle" Detail="@WarningDetail" />
+
+        <PlanTable Items="Plan.Visible" SelectedId="Plan.SelectedId"
+                   OnSelect="id => Plan.Select(id)"
+                   OnToggle="args => Plan.SetIncluded(args.Id, args.Included)" />
+
+        <p class="footnote">
+            Pokazano @Plan.Visible.Count z @Plan.Items.Count · miniatury z cache po hashu (%TEMP%)
+        </p>
+    </section>
+
+    @if (Plan.Selected is { } selected)
+    {
+        <PlanDetails Item="selected" OnClose="() => Plan.Select(null)" />
+    }
+</div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        Plan.Changed += StateHasChanged;
+        await Plan.LoadAsync(Repository);
+    }
+
+    public void Dispose() => Plan.Changed -= StateHasChanged;
+
+    private bool ShowWarning =>
+        Plan.Filter is PlanFilter.All or PlanFilter.MultipleLocationsInDay;
+
+    private PlanItem? FirstMultiLocation =>
+        Plan.Items.FirstOrDefault(item => item.Status == PlanStatus.MultipleLocationsInDay);
+
+    private string WarningTitle => FirstMultiLocation?.Date is { } date
+        ? $"{date:dd.MM.yyyy} · wykryto wiele lokalizacji w dniu"
+        : "Wykryto kilka lokalizacji w jednym dniu";
+
+    private string WarningDetail => FirstMultiLocation is null
+        ? string.Empty
+        : $"({FirstMultiLocation.EventName}) · {Plan.Items.Count(item => item.Status == PlanStatus.MultipleLocationsInDay)} plików";
+}

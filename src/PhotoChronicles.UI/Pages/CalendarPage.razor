@@ -1,0 +1,62 @@
+@page "/kalendarz"
+@inject ICalendarRepository Repository
+
+<div class="calendar-page">
+    <section class="calendar-main">
+        <div class="calendar-toolbar">
+            <button class="icon-button icon-button--bordered" aria-label="Poprzedni miesiąc" @onclick="PreviousMonth">‹</button>
+            <h1 class="page-title">@_month.ToString("MMMM yyyy", Polish)</h1>
+            <button class="icon-button icon-button--bordered" aria-label="Następny miesiąc" @onclick="NextMonth">›</button>
+            <div class="legend">
+                <span><i class="legend__swatch legend__swatch--approved"></i>Wydarzenie</span>
+                <span><i class="legend__swatch legend__swatch--proposal"></i>Propozycja z GPS</span>
+            </div>
+        </div>
+
+        <CalendarMonthView Days="_days" Today="_today" SelectedEntry="_selected" OnSelect="Select" />
+    </section>
+
+    <CalendarEditor Entry="_selected" />
+</div>
+
+@code {
+    private static readonly System.Globalization.CultureInfo Polish = System.Globalization.CultureInfo.GetCultureInfo("pl-PL");
+
+    // Dzisiejsza data ustawiona na sztywno dla makiety (28.12.2026). Później z DateOnly.FromDateTime(DateTime.Today).
+    private readonly DateOnly _today = new(2026, 12, 28);
+
+    private DateOnly _month = new(2026, 12, 1);
+    private IReadOnlyList<CalendarEntry> _entries = [];
+    private IReadOnlyList<CalendarDay> _days = [];
+    private CalendarEntry? _selected;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadMonthAsync();
+    }
+
+    private async Task LoadMonthAsync()
+    {
+        var gridFrom = CalendarGridStart(_month);
+        _entries = await Repository.GetEntriesAsync(gridFrom, gridFrom.AddDays(CalendarMonth.CellCount - 1));
+        _days = CalendarMonth.Build(_month, _entries);
+        _selected = null;
+    }
+
+    private async Task PreviousMonth()
+    {
+        _month = _month.AddMonths(-1);
+        await LoadMonthAsync();
+    }
+
+    private async Task NextMonth()
+    {
+        _month = _month.AddMonths(1);
+        await LoadMonthAsync();
+    }
+
+    private void Select(CalendarEntry entry) => _selected = entry;
+
+    private static DateOnly CalendarGridStart(DateOnly month) =>
+        month.AddDays(-(((int)month.DayOfWeek + 6) % 7));
+}

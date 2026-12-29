@@ -1,0 +1,10 @@
+<span class="@_look.CssClass">@_look.Label</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public PlanStatus Status { get; set; }
+
+    private StatusLook _look = null!;
+
+    protected override void OnParametersSet() => _look = StatusPresentation.For(Status);
+}

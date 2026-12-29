@@ -1,0 +1,57 @@
+<aside class="editor" aria-label="Edycja wpisu">
+    @if (Entry is { } entry)
+    {
+        <div class="editor__header">
+            <h2 class="editor__title">Edytuj wpis</h2>
+            <span class="pill pill--warn">@entry.Location · @Formatting.Day(entry.FirstDay)</span>
+        </div>
+
+        <div class="form-grid">
+            <label class="field-label">Start
+                <input class="field-input" value="@StartText(entry)" readonly />
+            </label>
+            <label class="field-label">End
+                <input class="field-input" value="@EndText(entry)" readonly />
+            </label>
+        </div>
+
+        <label class="field-label">Tytuł (opcjonalnie)
+            <input class="field-input" value="@entry.Title" readonly />
+        </label>
+
+        <label class="field-label">Miejsce
+            <input class="field-input" value="@entry.Location" readonly />
+        </label>
+
+        <label class="field-label">Info / notatka
+            <textarea class="field-input" rows="3" readonly>@entry.Note</textarea>
+        </label>
+
+        <div class="editor__folder">
+            <div class="muted small">Folder docelowy</div>
+            <div class="mono small">@FolderName(entry)</div>
+            <div class="muted small">Pasuje: <b>@entry.FileCount plików</b></div>
+        </div>
+
+        <button class="button button--primary button--block" disabled title="Krok 5 (kalendarz)">Zapisz i przelicz plan</button>
+    }
+    else
+    {
+        <p class="muted">Wybierz wydarzenie w kalendarzu, aby je edytować.</p>
+    }
+</aside>
+
+@code {
+    [Parameter]
+    public CalendarEntry? Entry { get; set; }
+
+    private static string StartText(CalendarEntry entry) =>
+        entry.StartTime is { } start ? $"{Formatting.Day(entry.FirstDay)} {Formatting.Time(start)}" : Formatting.Day(entry.FirstDay);
+
+    private static string EndText(CalendarEntry entry) =>
+        entry.EndTime is { } end ? $"{Formatting.Day(entry.LastDay)} {Formatting.Time(end)}" : "—";
+
+    // Tymczasowo: nazewnictwo folderów wydarzeń trafi do Core (CalendarResolver, krok 5).
+    private static string FolderName(CalendarEntry entry) =>
+        $"{entry.FirstDay:yyyy}/{entry.FirstDay:MM}/{entry.FirstDay:yyyy-MM-dd}_{entry.Location.Replace(' ', '_')}/";
+}

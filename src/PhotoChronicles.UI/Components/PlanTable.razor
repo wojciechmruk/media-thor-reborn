@@ -1,0 +1,68 @@
+<div class="table-card">
+    <table class="plan-table">
+        <thead>
+            <tr>
+                <th class="col-check"><input type="checkbox" aria-label="Zaznacz wszystkie" disabled /></th>
+                <th class="col-thumb">Podgląd</th>
+                <th>Plik · urządzenie</th>
+                <th>Data · źródło</th>
+                <th>Wydarzenie</th>
+                <th>Ścieżka docelowa</th>
+                <th class="col-status">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Items)
+            {
+                <tr class="@RowClass(item)">
+                    <td class="col-check">
+                        <input type="checkbox" aria-label="Uwzględnij w planie" checked="@item.IncludedInPlan"
+                               @onchange="e => OnToggle.InvokeAsync((item.Id, Convert.ToBoolean(e.Value)))" />
+                    </td>
+                    <td class="col-thumb"><Thumbnail Kind="item.Kind" Hash="item.Hash" /></td>
+                    <td>
+                        <button class="link-button mono" @onclick="() => OnSelect.InvokeAsync(item.Id)">@item.FileName</button>
+                        <div class="muted small">@item.DeviceAlias</div>
+                    </td>
+                    <td class="nowrap">
+                        @Formatting.DateAndTime(item.Date)
+                        <div class="muted small">@item.DateSource</div>
+                    </td>
+                    <td class="nowrap">@item.EventName</td>
+                    <td class="mono small target">@(string.IsNullOrEmpty(item.TargetPath) ? "— pominięty —" : item.TargetPath)</td>
+                    <td class="col-status"><StatusBadge Status="item.Status" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<PlanItem> Items { get; set; } = [];
+
+    [Parameter]
+    public long? SelectedId { get; set; }
+
+    [Parameter]
+    public EventCallback<long> OnSelect { get; set; }
+
+    [Parameter]
+    public EventCallback<(long Id, bool Included)> OnToggle { get; set; }
+
+    private string RowClass(PlanItem item)
+    {
+        var classes = new List<string>();
+        if (item.Id == SelectedId)
+        {
+            classes.Add("row--selected");
+        }
+
+        if (item.Status == PlanStatus.Duplicate)
+        {
+            classes.Add("row--muted");
+        }
+
+        return string.Join(' ', classes);
+    }
+}

@@ -1,0 +1,56 @@
+@inject WorkspaceState Workspace
+@inject PlanState Plan
+@implements IDisposable
+
+<header class="top-bar">
+    <div class="brand">
+        <div class="brand__mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="M21 17l-5-5-9 7" /></svg>
+        </div>
+        <span class="brand__name">Archiwum</span>
+    </div>
+
+    <label class="path-field">
+        <span class="path-field__label">Źródło</span>
+        <input class="path-field__input" value="@Workspace.SourcePath" aria-label="Folder źródłowy"
+               @onchange="e => Workspace.SetSourcePath(e.Value?.ToString())" />
+    </label>
+
+    <label class="path-field">
+        <span class="path-field__label">Cel</span>
+        <input class="path-field__input" value="@Workspace.TargetPath" aria-label="Folder docelowy"
+               @onchange="e => Workspace.SetTargetPath(e.Value?.ToString())" />
+    </label>
+
+    <div class="segmented" role="group" aria-label="Tryb operacji">
+        <button class="segmented__item @ActiveClass(OperationMode.Copy)" @onclick="() => Workspace.SetMode(OperationMode.Copy)">Copy</button>
+        <button class="segmented__item @ActiveClass(OperationMode.Move)" @onclick="() => Workspace.SetMode(OperationMode.Move)">Move</button>
+    </div>
+
+    <div class="counters">
+        <span class="counter"><b>@Plan.Items.Count</b> plików</span>
+        <span class="counter counter--info"><b>@Plan.DuplicateCount</b> duplikaty</span>
+        <span class="counter counter--warn"><b>@Plan.WarningCount</b> ostrzeżenia</span>
+    </div>
+
+    <button class="button button--primary" disabled title="Dry-Run zostanie podłączony w kroku 7">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>
+        Uruchom Dry-Run
+    </button>
+</header>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Workspace.Changed += StateHasChanged;
+        Plan.Changed += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        Workspace.Changed -= StateHasChanged;
+        Plan.Changed -= StateHasChanged;
+    }
+
+    private string ActiveClass(OperationMode mode) => Workspace.Mode == mode ? "segmented__item--active" : string.Empty;
+}

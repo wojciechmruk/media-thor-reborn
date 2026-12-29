@@ -1,0 +1,44 @@
+@page "/urzadzenia"
+@inject IDeviceRepository Repository
+
+<div class="devices-page">
+    <section class="devices-main">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Urządzenia</h1>
+                <p class="muted">Mapowanie Make / Model z EXIF na własne aliasy, kategorię i korektę zegara.</p>
+            </div>
+            <div class="organization">
+                <span class="muted small">Pliki w folderze wydarzenia</span>
+                <div class="segmented">
+                    <button class="segmented__item @(_useSubfolders ? "segmented__item--active" : string.Empty)" @onclick="() => _useSubfolders = true">Podfoldery urządzeń</button>
+                    <button class="segmented__item @(!_useSubfolders ? "segmented__item--active" : string.Empty)" @onclick="() => _useSubfolders = false">Jeden folder + alias w nazwie</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="example-box">
+            <span class="muted">Przykład: </span>@Example
+        </div>
+
+        <UnknownDevices Devices="_unknown" />
+
+        <DeviceTable Devices="_devices" />
+    </section>
+</div>
+
+@code {
+    private IReadOnlyList<DeviceProfile> _devices = [];
+    private IReadOnlyList<UnknownDevice> _unknown = [];
+    private bool _useSubfolders = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _devices = await Repository.GetDevicesAsync();
+        _unknown = await Repository.GetUnknownDevicesAsync();
+    }
+
+    private string Example => _useSubfolders
+        ? "2026/12/2026-12-05_Portlaoise_Zawody_BJJ/GoPro/GX010231.MP4"
+        : "2026/12/2026-12-05_Portlaoise_Zawody_BJJ/2026-12-05_110200_GoPro.MP4";
+}

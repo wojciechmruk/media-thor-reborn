@@ -1,0 +1,42 @@
+<aside class="details" aria-label="Szczegóły pliku">
+    <div class="details__header">
+        <span class="details__title">Szczegóły</span>
+        <button class="icon-button" aria-label="Zamknij panel" @onclick="() => OnClose.InvokeAsync()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+    </div>
+
+    <div class="details__preview" style="background: @ThumbnailColor.FromHash(Item.Hash)">
+        @(Item.Kind == MediaKind.Video ? "Klatka wideo (FFmpeg)" : "Podgląd zdjęcia")
+    </div>
+
+    <div class="details__name mono">@Item.FileName</div>
+
+    <dl class="meta-grid">
+        <dt>Ścieżka</dt><dd class="mono">@Item.SourcePath</dd>
+        <dt>Rozmiar</dt><dd>@Formatting.Size(Item.SizeBytes)</dd>
+        <dt>Hash</dt><dd class="mono">@Item.Hash</dd>
+        <dt>Data surowa</dt><dd>@Formatting.DateAndTime(RawDate)</dd>
+        <dt>Po korekcie</dt><dd>@Formatting.DateAndTime(Item.Date) <span class="accent">@Formatting.Offset(Item.ClockOffset)</span></dd>
+        <dt>Urządzenie</dt><dd>@Item.DeviceModel → <b>@Item.DeviceAlias</b></dd>
+        <dt>GPS</dt><dd class="mono">@(Item.Location?.ToString() ?? "brak")</dd>
+    </dl>
+
+    <div class="details__target">
+        <label class="field-label" for="target-path">Ścieżka docelowa (możesz nadpisać)</label>
+        <input id="target-path" class="field-input mono" value="@Item.TargetPath" />
+        <button class="button button--outline button--block" disabled title="Krok 5 (kalendarz)">
+            Utwórz wydarzenie z tego pliku
+        </button>
+    </div>
+</aside>
+
+@code {
+    [Parameter, EditorRequired]
+    public PlanItem Item { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private DateTimeOffset? RawDate => Item.Date is { } date ? date - Item.ClockOffset : null;
+}

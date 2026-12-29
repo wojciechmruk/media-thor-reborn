@@ -1,0 +1,37 @@
+<div class="table-card">
+    <table class="device-table">
+        <thead>
+            <tr>
+                <th>Make / Model (EXIF)</th>
+                <th>Alias</th>
+                <th>Kategoria</th>
+                <th>Offset zegara</th>
+                <th>Pliki w archiwum</th>
+                <th><span class="visually-hidden">Akcje</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var device in Devices)
+            {
+                <tr>
+                    <td>
+                        <div class="muted small">@device.Make</div>
+                        <div class="mono small">@device.Model</div>
+                    </td>
+                    <td class="strong">@device.Alias</td>
+                    <td><span class="pill">@DeviceCategoryPresentation.Label(device.Category)</span></td>
+                    <td><span class="mono small @(device.ClockOffset == TimeSpan.Zero ? "muted" : "accent")">@Formatting.Offset(device.ClockOffset)</span></td>
+                    <td>@device.FileCount.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("pl-PL"))</td>
+                    <td class="align-right">
+                        <button class="button button--outline button--small" aria-label="Edytuj urządzenie" disabled title="Edycja w kroku 5">Edytuj</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<DeviceProfile> Devices { get; set; } = [];
+}
