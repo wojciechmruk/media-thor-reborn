@@ -1,3 +1,5 @@
+using PhotoChronicles.Core.Metadata;
+
 namespace PhotoChronicles.Core.Scanning;
 
 public enum ScannedFileKind
@@ -30,10 +32,19 @@ public sealed record KnownFile(
     bool IsPresent,
     long SizeBytes,
     long LastWriteUtcTicks,
-    string? Sha256);
+    string? Sha256,
+    int? MetadataVersion);
 
-/// <summary>A file ready to be saved. KnownId is null for new files; Sha256 is null when Error is set.</summary>
-public sealed record ScannedFile(long? KnownId, DiscoveredFile File, string? Sha256, string? Error);
+/// <summary>
+/// A file ready to be saved. KnownId is null for new files; Sha256 is null when Error is set.
+/// Metadata is null when it was not read this time; the stored values then stay.
+/// </summary>
+public sealed record ScannedFile(
+    long? KnownId,
+    DiscoveredFile File,
+    string? Sha256,
+    string? Error,
+    MediaMetadata? Metadata = null);
 
 public sealed record ScanProgress(int TotalFiles, int ScannedFiles, int ErrorFiles);
 

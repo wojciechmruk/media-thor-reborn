@@ -12,7 +12,7 @@ public interface IScanRepository
 
     /// <summary>
     /// Saves a batch atomically. When the content hash of a known file changes, everything derived
-    /// from the old content (dates, GPS, device, plan) is cleared.
+    /// from the old content (dates, GPS, device, plan) is cleared. A date set by the user is never replaced.
     /// </summary>
     Task SaveAsync(
         long scanId,

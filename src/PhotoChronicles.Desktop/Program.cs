@@ -1,4 +1,5 @@
 using Photino.Blazor;
+using PhotoChronicles.Core;
 using PhotoChronicles.Data;
 using PhotoChronicles.UI;
 using PhotoChronicles.UI.Localization;
@@ -16,7 +17,7 @@ if (SampleData.IsRequested)
 }
 else
 {
-    builder.Services.AddPhotoChroniclesData(Database.ResolvePath());
+    builder.Services.AddPhotoChroniclesCore().AddPhotoChroniclesData(Database.ResolvePath());
 }
 
 var app = builder.Build();

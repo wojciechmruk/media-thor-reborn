@@ -1,3 +1,4 @@
+using PhotoChronicles.Core.Metadata;
 using PhotoChronicles.Core.Models;
 using PhotoChronicles.Core.Scanning;
 
@@ -36,6 +37,16 @@ internal static class EnumText
         (ScannedFileKind.Photo, "photo"),
         (ScannedFileKind.Video, "video"),
         (ScannedFileKind.Companion, "companion"));
+
+    public static readonly EnumText<DateSource> Date = new(
+        (DateSource.ExifOriginal, "exif_original"),
+        (DateSource.ExifDigitized, "exif_digitized"),
+        (DateSource.ExifModified, "exif_modified"),
+        (DateSource.VideoCreated, "video_created"),
+        (DateSource.FileName, "file_name"),
+        (DateSource.FolderName, "folder_name"),
+        (DateSource.FileCreated, "fs_created"),
+        (DateSource.FileModified, "fs_modified"));
 
     public static readonly EnumText<ScanStatus> Scan = new(
         (ScanStatus.Running, "running"),

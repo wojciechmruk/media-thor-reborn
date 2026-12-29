@@ -1,5 +1,7 @@
 using PhotoChronicles.Core.Abstractions;
 using PhotoChronicles.Core.Hashing;
+using PhotoChronicles.Core.Metadata;
+using PhotoChronicles.Core.Models;
 using PhotoChronicles.Core.Scanning;
 
 namespace PhotoChronicles.Data.Tests;
@@ -9,6 +11,7 @@ public sealed class FolderScannerTests : DatabaseTest
 {
     private readonly string _root;
     private readonly SpyHasher _hasher = new();
+    private readonly StubMetadataReader _metadata = new();
 
     public FolderScannerTests() => _root = Directory.CreateDirectory(Path.Combine(TempPath, "foto")).FullName;
 
@@ -48,24 +51,77 @@ public sealed class FolderScannerTests : DatabaseTest
     }
 
     [Theory]
-    [InlineData(1, "2020-01-01T00:00:00", 1L)]
-    [InlineData(9, null, 0L)]
+    [InlineData(1, "/target/a.jpg")]
+    [InlineData(9, null)]
     public async Task Scan_ModifiedFile_ClearsDerivedDataOnlyWhenContentChanged(
-        byte newContent, string? expectedDate, long expectedDates)
+        byte newContent, string? expectedTarget)
     {
         var path = Write("a.jpg", 1);
         await ScanAsync();
-        Execute("""
-            UPDATE files SET date_best = '2020-01-01T00:00:00', date_best_source = 'exif_original';
-            INSERT INTO file_dates SELECT id, 'exif_original', '2020-01-01T00:00:00', 1 FROM files;
-            """);
+        Execute("UPDATE files SET target_path = '/target/a.jpg'");
 
         Write("a.jpg", newContent);
         File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddHours(1));
         await ScanAsync();
 
-        Assert.Equal((object?)expectedDate ?? DBNull.Value, Scalar("SELECT date_best FROM files"));
-        Assert.Equal(expectedDates, Scalar("SELECT count(*) FROM file_dates"));
+        Assert.Equal((object?)expectedTarget ?? DBNull.Value, Scalar("SELECT target_path FROM files"));
+    }
+
+    [Fact]
+    public async Task Scan_NewPhoto_StoresMetadata()
+    {
+        Write("a.jpg", 1);
+
+        await ScanAsync();
+
+        Assert.Equal("2025-07-28T09:16:43 exif_original 52.5 21.25 320 240 Xiaomi Phone", Scalar("""
+            SELECT concat_ws(' ', date_best, date_best_source, latitude, longitude, width, height, device_make, device_model)
+            FROM files
+            """));
+        Assert.Equal("exif_original 1, file_name 0", Scalar("""
+            SELECT group_concat(source || ' ' || has_time, ', ') FROM (SELECT * FROM file_dates ORDER BY source)
+            """));
+    }
+
+    [Fact]
+    public async Task Scan_KnownFileWithoutMetadata_ReadsItWithoutHashing()
+    {
+        Write("a.jpg", 1);
+        await ScanAsync();
+        Execute("DELETE FROM file_dates; UPDATE files SET metadata_version = NULL, date_best = NULL, date_best_source = NULL");
+        _hasher.Paths.Clear();
+
+        var result = await ScanAsync();
+
+        Assert.Empty(_hasher.Paths);
+        Assert.Equal(1, result.UnchangedFiles);
+        Assert.Equal("2025-07-28T09:16:43", Scalar("SELECT date_best FROM files"));
+    }
+
+    [Fact]
+    public async Task Scan_UnchangedFilesAndCompanions_DoNotReadMetadata()
+    {
+        Write("a.jpg", 1);
+        Write("a.thm", 2);
+
+        await ScanAsync();
+        await ScanAsync();
+
+        Assert.Equal([Path.Combine(_root, "a.jpg")], _metadata.Paths);
+    }
+
+    [Fact]
+    public async Task Scan_DateSetByUser_IsKept()
+    {
+        var path = Write("a.jpg", 1);
+        await ScanAsync();
+        Execute("UPDATE files SET date_best = '1999-05-05T00:00:00', date_is_manual = 1");
+
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddHours(1));
+        await ScanAsync();
+
+        Assert.Equal(2, _metadata.Paths.Count);
+        Assert.Equal("1999-05-05T00:00:00", Scalar("SELECT date_best FROM files"));
     }
 
     [Fact]
@@ -191,7 +247,7 @@ public sealed class FolderScannerTests : DatabaseTest
         IFileDiscovery? discovery = null,
         string? root = null,
         CancellationToken cancellationToken = default) =>
-        new FolderScanner(discovery ?? new FileDiscovery(), _hasher, new SqliteScanRepository(Database))
+        new FolderScanner(discovery ?? new FileDiscovery(), _hasher, _metadata, new SqliteScanRepository(Database))
             .ScanAsync(root ?? _root, cancellationToken: cancellationToken);
 
     private string Write(string relativePath, byte content)
@@ -215,6 +271,21 @@ public sealed class FolderScannerTests : DatabaseTest
             Paths.Add(path);
             BeforeHash?.Invoke(path);
             return _inner.HashAsync(path, cancellationToken);
+        }
+    }
+
+    private sealed class StubMetadataReader : IMetadataReader
+    {
+        private static readonly DateCandidate Taken = new(DateSource.ExifOriginal, new DateTime(2025, 7, 28, 9, 16, 43));
+
+        public List<string> Paths { get; } = [];
+
+        public MediaMetadata Read(DiscoveredFile file)
+        {
+            Paths.Add(file.Path);
+            return new MediaMetadata(
+                [Taken, new(DateSource.FileName, new DateTime(2025, 7, 28), HasTime: false)],
+                Taken, new GeoPoint(52.5, 21.25), 320, 240, "Xiaomi", "Phone");
         }
     }
 

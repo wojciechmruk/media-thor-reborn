@@ -1,3 +1,4 @@
+using PhotoChronicles.Core;
 using PhotoChronicles.Preview.Components;
 using PhotoChronicles.Data;
 using PhotoChronicles.UI;
@@ -21,7 +22,7 @@ if (SampleData.IsRequested)
 }
 else
 {
-    builder.Services.AddPhotoChroniclesData(Database.ResolvePath());
+    builder.Services.AddPhotoChroniclesCore().AddPhotoChroniclesData(Database.ResolvePath());
 }
 
 var app = builder.Build();

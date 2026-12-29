@@ -7,6 +7,7 @@ public static class Mp4Encoder
 {
     private const uint Timescale = 1000;
     private const uint DurationMs = 5000;
+    private const int BoxHeaderSize = 8;
     private const int FixedPointOne = 0x10000;
     private static readonly DateTime Epoch = new(1904, 1, 1);
 
@@ -21,8 +22,47 @@ public static class Mp4Encoder
             .. Box("moov"u8,
             [
                 .. MovieHeader(time),
-                .. Box("trak"u8, [.. TrackHeader(time), .. Box("mdia"u8, [.. MediaHeader(time), .. Handler()])]),
+                .. Box("trak"u8, [.. TrackHeader(time), .. Box("mdia"u8, [.. MediaHeader(time), .. Handler("vide"u8, "Video"u8)])]),
                 .. latitude is { } lat && longitude is { } lon ? Box("udta"u8, Location(lat, lon)) : [],
+            ]),
+        ];
+    }
+
+    /// <summary>GoPro video: creation date in UTC and a timecode track holding the local time of day.</summary>
+    public static byte[] EncodeGoPro(string comment, DateTime createdUtc, TimeOnly localTime)
+    {
+        const int framesPerSecond = 60;
+        var time = BigEndian.UInt32((uint)(createdUtc - Epoch).TotalSeconds);
+        var fileType = Box("ftyp"u8, [.. "mp41"u8, .. BigEndian.UInt32(0), .. "mp41"u8]);
+        var frames = (uint)localTime.ToTimeSpan().TotalSeconds * framesPerSecond;
+        byte[] description =
+        [
+            .. new byte[4], .. BigEndian.UInt32(1),
+            .. BigEndian.UInt32(34), .. "tmcd"u8, .. new byte[6], 0, 1, .. new byte[8],
+            .. BigEndian.UInt32(framesPerSecond * 1000), .. BigEndian.UInt32(1000), framesPerSecond, 0,
+        ];
+        byte[] chunkOffsets =
+            [.. new byte[4], .. BigEndian.UInt32(1), .. BigEndian.UInt32((uint)fileType.Length + BoxHeaderSize)];
+
+        return
+        [
+            .. fileType,
+            .. Box("mdat"u8, BigEndian.UInt32(frames)),
+            .. Box("free"u8, System.Text.Encoding.UTF8.GetBytes(comment)),
+            .. Box("moov"u8,
+            [
+                .. MovieHeader(time),
+                .. Box("trak"u8,
+                [
+                    .. TrackHeader(time),
+                    .. Box("mdia"u8,
+                    [
+                        .. MediaHeader(time),
+                        .. Handler("tmcd"u8, "GoPro TCD"u8),
+                        .. Box("minf"u8,
+                            Box("stbl"u8, [.. Box("stsd"u8, description), .. Box("stco"u8, chunkOffsets)])),
+                    ]),
+                ]),
             ]),
         ];
     }
@@ -46,7 +86,8 @@ public static class Mp4Encoder
         0x55, 0xC4, 0, 0, // undetermined language
     ]);
 
-    private static byte[] Handler() => Box("hdlr"u8, [.. new byte[8], .. "vide"u8, .. new byte[12], .. "Video\0"u8]);
+    private static byte[] Handler(ReadOnlySpan<byte> type, ReadOnlySpan<byte> name) =>
+        Box("hdlr"u8, [.. new byte[8], .. type, .. new byte[12], .. name, 0]);
 
     /// <summary>ISO 6709 position in the Android "©xyz" box.</summary>
     private static byte[] Location(double latitude, double longitude)

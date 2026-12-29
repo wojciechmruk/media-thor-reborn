@@ -1,4 +1,6 @@
+using System.Globalization;
 using PhotoChronicles.Core.Abstractions;
+using PhotoChronicles.Core.Metadata;
 using PhotoChronicles.Core.Scanning;
 
 namespace PhotoChronicles.Data;
@@ -21,7 +23,7 @@ public sealed class SqliteScanRepository(Database database) : SqliteRepository(d
     {
         var files = await QueryAsync(
             """
-            SELECT id, path, state = 'present' AS is_present, size_bytes, last_write_utc_ticks, sha256
+            SELECT id, path, state = 'present' AS is_present, size_bytes, last_write_utc_ticks, sha256, metadata_version
             FROM files
             WHERE state IN ('present', 'missing')
             """,
@@ -31,7 +33,8 @@ public sealed class SqliteScanRepository(Database database) : SqliteRepository(d
                 reader.Integer("is_present") == 1,
                 reader.Integer("size_bytes"),
                 reader.Integer("last_write_utc_ticks"),
-                reader.TextOrNull("sha256")),
+                reader.TextOrNull("sha256"),
+                (int?)reader.IntegerOrNull("metadata_version")),
             cancellationToken);
 
         // Filtered here, because path case sensitivity depends on the operating system.
@@ -133,7 +136,55 @@ public sealed class SqliteScanRepository(Database database) : SqliteRepository(d
             ("$ticks", scanned.File.LastWriteUtcTicks),
             ("$sha256", scanned.Sha256),
             ("$error", scanned.Error));
+
+        if (scanned.Metadata is { } metadata)
+        {
+            await SaveMetadataAsync(transaction, scanned.File.Path, metadata);
+        }
     }
+
+    private static async Task SaveMetadataAsync(Transaction transaction, string path, MediaMetadata metadata)
+    {
+        await transaction.ExecuteAsync(
+            "DELETE FROM file_dates WHERE file_id = (SELECT id FROM files WHERE path = $path AND state = 'present')",
+            ("$path", path));
+
+        foreach (var date in metadata.Dates)
+        {
+            await transaction.ExecuteAsync(
+                """
+                INSERT INTO file_dates (file_id, source, value, has_time)
+                SELECT id, $source, $value, $has_time FROM files WHERE path = $path AND state = 'present'
+                """,
+                ("$path", path),
+                ("$source", EnumText.Date.ToText(date.Source)),
+                ("$value", ToText(date.Value)),
+                ("$has_time", date.HasTime ? 1 : 0));
+        }
+
+        await transaction.ExecuteAsync(
+            """
+            UPDATE files
+            SET date_best = CASE WHEN date_is_manual = 1 THEN date_best ELSE $date END,
+                date_best_source = CASE WHEN date_is_manual = 1 THEN date_best_source ELSE $source END,
+                latitude = $latitude, longitude = $longitude, width = $width, height = $height,
+                device_make = $make, device_model = $model, metadata_version = $version
+            WHERE path = $path AND state = 'present'
+            """,
+            ("$path", path),
+            ("$date", metadata.BestDate is { } best ? ToText(best.Value) : null),
+            ("$source", metadata.BestDate is { } chosen ? EnumText.Date.ToText(chosen.Source) : null),
+            ("$latitude", metadata.Position?.Latitude),
+            ("$longitude", metadata.Position?.Longitude),
+            ("$width", metadata.Width),
+            ("$height", metadata.Height),
+            ("$make", metadata.Make),
+            ("$model", metadata.Model),
+            ("$version", FolderScanner.MetadataVersion));
+    }
+
+    private static string ToText(DateTime value) =>
+        value.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
 
     // A formatted SD card reuses names, so the same path may now hold a completely different photo.
     private static async Task ClearDataOfReplacedContentAsync(Transaction transaction, long id, string? newSha256)
@@ -152,7 +203,7 @@ public sealed class SqliteScanRepository(Database database) : SqliteRepository(d
             SET date_best = NULL, date_best_source = NULL, date_is_manual = 0, latitude = NULL, longitude = NULL,
                 width = NULL, height = NULL, device_make = NULL, device_model = NULL, device_profile_id = NULL,
                 calendar_event_id = NULL, target_path = NULL, target_path_override = NULL, plan_status = NULL,
-                is_included = 1
+                is_included = 1, metadata_version = NULL
             WHERE id = $id AND sha256 IS NOT $sha256
             """,
             ("$id", id),

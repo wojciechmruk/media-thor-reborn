@@ -36,6 +36,11 @@ public static class TestMediaCatalog
         Video("time-zone/DJI_0001.MP4", "Drone video, creation field already in local time",
             "2025-03-04 16:31:10", "2025-03-04 17:31:07", "2025-03-04 17:31:07", DateSources.VideoCreated),
 
+        Raw("time-zone/GX010001.MP4", "GoPro video after midnight, UTC field on the previous day and local timecode",
+            "2025-07-28 23:30:20",
+            Mp4Encoder.EncodeGoPro("gopro", Date("2025-07-28 22:30:10"), new TimeOnly(0, 30, 10)),
+            new(Date("2025-07-29 00:30:10"), DateSources.VideoCreated)),
+
         // Conflicting dates
         Photo("conflict/2025-07-28 dinner.jpg", "Name has only a day, EXIF has the time",
             "2025-07-28 15:12:00", Taken(Phone, "2025:07:28 15:12:00"), "2025-07-28 15:12:00"),

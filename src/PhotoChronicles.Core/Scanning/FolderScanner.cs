@@ -4,11 +4,18 @@ using PhotoChronicles.Core.Abstractions;
 namespace PhotoChronicles.Core.Scanning;
 
 /// <summary>
-/// Scans a folder into the database. Only new or changed files are hashed. Files are read one by one,
+/// Scans a folder into the database. Only new or changed files are hashed and have their metadata read. Files are read one by one,
 /// because parallel reads slow down hard drives and network shares.
 /// </summary>
-public sealed class FolderScanner(IFileDiscovery discovery, IFileHasher hasher, IScanRepository repository)
+public sealed class FolderScanner(
+    IFileDiscovery discovery,
+    IFileHasher hasher,
+    IMetadataReader metadataReader,
+    IScanRepository repository)
 {
+    /// <summary>Raise when metadata reading improves, so that known files are read again.</summary>
+    public const int MetadataVersion = 1;
+
     private const int BatchSize = 200;
     private static readonly TimeSpan BatchInterval = TimeSpan.FromSeconds(5);
 
@@ -50,6 +57,7 @@ public sealed class FolderScanner(IFileDiscovery discovery, IFileHasher hasher, 
         var errors = found.UnreadableFiles.Count;
         var scanned = errors;
         var hashed = 0;
+        var unchanged = 0;
         var batch = new List<ScannedFile>();
         var sinceSave = Stopwatch.StartNew();
 
@@ -61,13 +69,12 @@ public sealed class FolderScanner(IFileDiscovery discovery, IFileHasher hasher, 
 
                 var previous = knownByPath.GetValueOrDefault(file.Path);
                 var isUnchanged = IsUnchanged(file, previous);
-                var result = isUnchanged
-                    ? new ScannedFile(previous!.Id, file, previous.Sha256, null)
-                    : await HashAsync(file, previous?.Id, cancellationToken);
+                var result = await ReadAsync(file, previous, isUnchanged, cancellationToken);
 
                 batch.Add(result);
                 scanned++;
                 hashed += !isUnchanged && result.Error is null ? 1 : 0;
+                unchanged += isUnchanged && result.Error is null ? 1 : 0;
                 errors += result.Error is null ? 0 : 1;
                 progress?.Report(Progress());
 
@@ -90,7 +97,7 @@ public sealed class FolderScanner(IFileDiscovery discovery, IFileHasher hasher, 
         await repository.CompleteAsync(scanId, missing, CompanionMatcher.Match(found.Files), cancellationToken);
 
         return new ScanResult(
-            scanId, total, hashed, scanned - hashed - errors, errors, missing.Count, found.UnreadableDirectories);
+            scanId, total, hashed, unchanged, errors, missing.Count, found.UnreadableDirectories);
 
         ScanProgress Progress() => new(total, scanned, errors);
 
@@ -102,15 +109,23 @@ public sealed class FolderScanner(IFileDiscovery discovery, IFileHasher hasher, 
         }
     }
 
-    private async Task<ScannedFile> HashAsync(DiscoveredFile file, long? knownId, CancellationToken cancellationToken)
+    private async Task<ScannedFile> ReadAsync(
+        DiscoveredFile file,
+        KnownFile? previous,
+        bool isUnchanged,
+        CancellationToken cancellationToken)
     {
         try
         {
-            return new ScannedFile(knownId, file, await hasher.HashAsync(file.Path, cancellationToken), null);
+            var sha256 = isUnchanged ? previous!.Sha256 : await hasher.HashAsync(file.Path, cancellationToken);
+            var needsMetadata = file.Kind != ScannedFileKind.Companion
+                && !(isUnchanged && previous!.MetadataVersion == MetadataVersion);
+            return new ScannedFile(
+                previous?.Id, file, sha256, null, needsMetadata ? metadataReader.Read(file) : null);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return new ScannedFile(knownId, file, null, exception.Message);
+            return new ScannedFile(previous?.Id, file, null, exception.Message);
         }
     }
 

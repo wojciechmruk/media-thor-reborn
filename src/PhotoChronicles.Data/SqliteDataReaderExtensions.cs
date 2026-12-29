@@ -17,6 +17,12 @@ internal static class SqliteDataReaderExtensions
     public static long Integer(this SqliteDataReader reader, string column) =>
         reader.GetInt64(reader.GetOrdinal(column));
 
+    public static long? IntegerOrNull(this SqliteDataReader reader, string column)
+    {
+        var ordinal = reader.GetOrdinal(column);
+        return reader.IsDBNull(ordinal) ? null : reader.GetInt64(ordinal);
+    }
+
     public static double? RealOrNull(this SqliteDataReader reader, string column)
     {
         var ordinal = reader.GetOrdinal(column);
