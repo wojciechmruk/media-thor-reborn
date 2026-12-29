@@ -1,5 +1,8 @@
 using Photino.Blazor;
 using PhotoChronicles.UI;
+using PhotoChronicles.UI.Localization;
+
+UiLanguage.ApplyFromEnvironment();
 
 var builder = PhotinoBlazorAppBuilder.CreateDefault(args);
 

@@ -14,7 +14,7 @@
                    OnToggle="args => Plan.SetIncluded(args.Id, args.Included)" />
 
         <p class="footnote">
-            Pokazano @Plan.Visible.Count z @Plan.Items.Count · miniatury z cache po hashu (%TEMP%)
+            @L["Plan_Footnote", Plan.Visible.Count, Plan.Items.Count]
         </p>
     </section>
 
@@ -40,10 +40,10 @@
         Plan.Items.FirstOrDefault(item => item.Status == PlanStatus.MultipleLocationsInDay);
 
     private string WarningTitle => FirstMultiLocation?.Date is { } date
-        ? $"{date:dd.MM.yyyy} · wykryto wiele lokalizacji w dniu"
-        : "Wykryto kilka lokalizacji w jednym dniu";
+        ? L["Warning_ManyLocationsOnDate", Formatting.FullDay(date)]
+        : L["Warning_ManyLocations"];
 
     private string WarningDetail => FirstMultiLocation is null
         ? string.Empty
-        : $"({FirstMultiLocation.EventName}) · {Plan.Items.Count(item => item.Status == PlanStatus.MultipleLocationsInDay)} plików";
+        : L["Warning_Detail", FirstMultiLocation.EventName, PlanFilterRules.Count(PlanFilter.MultipleLocationsInDay, Plan.Items)];
 }

@@ -1,5 +1,5 @@
-<div class="calendar-grid" role="grid" aria-label="Kalendarz miesiąca">
-    @foreach (var weekday in _weekdays)
+<div class="calendar-grid" role="grid" aria-label="@L["Calendar_Grid"]">
+    @foreach (var weekday in Formatting.WeekdaysFromMonday())
     {
         <div class="calendar-grid__weekday" role="columnheader">@weekday</div>
     }
@@ -21,8 +21,6 @@
 </div>
 
 @code {
-    private static readonly string[] _weekdays = ["Pon", "Wt", "Śr", "Czw", "Pt", "Sob", "Nd"];
-
     [Parameter, EditorRequired]
     public IReadOnlyList<CalendarDay> Days { get; set; } = [];
 

@@ -1,32 +1,32 @@
-<aside class="details" aria-label="Szczegóły pliku">
+<aside class="details" aria-label="@L["Details_Label"]">
     <div class="details__header">
-        <span class="details__title">Szczegóły</span>
-        <button class="icon-button" aria-label="Zamknij panel" @onclick="() => OnClose.InvokeAsync()">
+        <span class="details__title">@L["Details_Title"]</span>
+        <button class="icon-button" aria-label="@L["Details_Close"]" @onclick="() => OnClose.InvokeAsync()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
     </div>
 
     <div class="details__preview" style="background: @ThumbnailColor.FromHash(Item.Hash)">
-        @(Item.Kind == MediaKind.Video ? "Klatka wideo (FFmpeg)" : "Podgląd zdjęcia")
+        @(Item.Kind == MediaKind.Video ? L["Details_VideoFrame"] : L["Details_PhotoPreview"])
     </div>
 
     <div class="details__name mono">@Item.FileName</div>
 
     <dl class="meta-grid">
-        <dt>Ścieżka</dt><dd class="mono">@Item.SourcePath</dd>
-        <dt>Rozmiar</dt><dd>@Formatting.Size(Item.SizeBytes)</dd>
-        <dt>Hash</dt><dd class="mono">@Item.Hash</dd>
-        <dt>Data surowa</dt><dd>@Formatting.DateAndTime(RawDate)</dd>
-        <dt>Po korekcie</dt><dd>@Formatting.DateAndTime(Item.Date) <span class="accent">@Formatting.Offset(Item.ClockOffset)</span></dd>
-        <dt>Urządzenie</dt><dd>@Item.DeviceModel → <b>@Item.DeviceAlias</b></dd>
-        <dt>GPS</dt><dd class="mono">@(Item.Location?.ToString() ?? "brak")</dd>
+        <dt>@L["Details_Path"]</dt><dd class="mono">@Item.SourcePath</dd>
+        <dt>@L["Details_Size"]</dt><dd>@Formatting.Size(Item.SizeBytes)</dd>
+        <dt>@L["Details_Hash"]</dt><dd class="mono">@Item.Hash</dd>
+        <dt>@L["Details_RawDate"]</dt><dd>@Formatting.DateAndTime(RawDate)</dd>
+        <dt>@L["Details_CorrectedDate"]</dt><dd>@Formatting.DateAndTime(Item.Date) <span class="accent">@Formatting.Offset(Item.ClockOffset)</span></dd>
+        <dt>@L["Details_Device"]</dt><dd>@Item.DeviceModel → <b>@Item.DeviceAlias</b></dd>
+        <dt>@L["Details_Gps"]</dt><dd class="mono">@(Item.Location?.ToString() ?? L["None"])</dd>
     </dl>
 
     <div class="details__target">
-        <label class="field-label" for="target-path">Ścieżka docelowa (możesz nadpisać)</label>
+        <label class="field-label" for="target-path">@L["Details_TargetPath"]</label>
         <input id="target-path" class="field-input mono" value="@Item.TargetPath" />
-        <button class="button button--outline button--block" disabled title="Krok 5 (kalendarz)">
-            Utwórz wydarzenie z tego pliku
+        <button class="button button--outline button--block" disabled title="@L["ComingSoon_Calendar"]">
+            @L["Details_CreateEvent"]
         </button>
     </div>
 </aside>

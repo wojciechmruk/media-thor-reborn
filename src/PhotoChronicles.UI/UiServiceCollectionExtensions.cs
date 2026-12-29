@@ -13,6 +13,8 @@ public static class UiServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddPhotoChroniclesUi(this IServiceCollection services) =>
         services
+            .AddLogging()
+            .AddLocalization()
             .AddSingleton<IPlanRepository, SamplePlanRepository>()
             .AddSingleton<ICalendarRepository, SampleCalendarRepository>()
             .AddSingleton<IDeviceRepository, SampleDeviceRepository>()

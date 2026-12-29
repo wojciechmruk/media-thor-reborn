@@ -1,7 +1,10 @@
 using PhotoChronicles.Preview.Components;
 using PhotoChronicles.UI;
+using PhotoChronicles.UI.Localization;
 
 // Browser preview of the UI (server-side rendering). Does not replace the Photino host.
+UiLanguage.ApplyFromEnvironment();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Without launchSettings the host starts as Production, where static files from the UI library (CSS)

@@ -2,13 +2,13 @@
     <table class="plan-table">
         <thead>
             <tr>
-                <th class="col-check"><input type="checkbox" aria-label="Zaznacz wszystkie" disabled /></th>
-                <th class="col-thumb">Podgląd</th>
-                <th>Plik · urządzenie</th>
-                <th>Data · źródło</th>
-                <th>Wydarzenie</th>
-                <th>Ścieżka docelowa</th>
-                <th class="col-status">Status</th>
+                <th class="col-check"><input type="checkbox" aria-label="@L["Plan_SelectAll"]" disabled /></th>
+                <th class="col-thumb">@L["Plan_Preview"]</th>
+                <th>@L["Plan_FileDevice"]</th>
+                <th>@L["Plan_DateSource"]</th>
+                <th>@L["Plan_Event"]</th>
+                <th>@L["Plan_TargetPath"]</th>
+                <th class="col-status">@L["Plan_Status"]</th>
             </tr>
         </thead>
         <tbody>
@@ -16,7 +16,7 @@
             {
                 <tr class="@RowClass(item)">
                     <td class="col-check">
-                        <input type="checkbox" aria-label="Uwzględnij w planie" checked="@item.IncludedInPlan"
+                        <input type="checkbox" aria-label="@L["Plan_Include"]" checked="@item.IncludedInPlan"
                                @onchange="e => OnToggle.InvokeAsync((item.Id, Convert.ToBoolean(e.Value)))" />
                     </td>
                     <td class="col-thumb"><Thumbnail Kind="item.Kind" Hash="item.Hash" /></td>
@@ -29,7 +29,7 @@
                         <div class="muted small">@item.DateSource</div>
                     </td>
                     <td class="nowrap">@item.EventName</td>
-                    <td class="mono small target">@(string.IsNullOrEmpty(item.TargetPath) ? "— pominięty —" : item.TargetPath)</td>
+                    <td class="mono small target">@(string.IsNullOrEmpty(item.TargetPath) ? L["Plan_Skipped"] : item.TargetPath)</td>
                     <td class="col-status"><StatusBadge Status="item.Status" /></td>
                 </tr>
             }

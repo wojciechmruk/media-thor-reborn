@@ -5,20 +5,20 @@
     <section class="devices-main">
         <div class="page-header">
             <div>
-                <h1 class="page-title">Urządzenia</h1>
-                <p class="muted">Mapowanie Make / Model z EXIF na własne aliasy, kategorię i korektę zegara.</p>
+                <h1 class="page-title">@L["Devices_Title"]</h1>
+                <p class="muted">@L["Devices_Description"]</p>
             </div>
             <div class="organization">
-                <span class="muted small">Pliki w folderze wydarzenia</span>
+                <span class="muted small">@L["Devices_FilesInEventFolder"]</span>
                 <div class="segmented">
-                    <button class="segmented__item @(_useSubfolders ? "segmented__item--active" : string.Empty)" @onclick="() => _useSubfolders = true">Podfoldery urządzeń</button>
-                    <button class="segmented__item @(!_useSubfolders ? "segmented__item--active" : string.Empty)" @onclick="() => _useSubfolders = false">Jeden folder + alias w nazwie</button>
+                    <button class="segmented__item @(_useSubfolders ? "segmented__item--active" : string.Empty)" @onclick="() => _useSubfolders = true">@L["Devices_Subfolders"]</button>
+                    <button class="segmented__item @(!_useSubfolders ? "segmented__item--active" : string.Empty)" @onclick="() => _useSubfolders = false">@L["Devices_SingleFolder"]</button>
                 </div>
             </div>
         </div>
 
         <div class="example-box">
-            <span class="muted">Przykład: </span>@Example
+            <span class="muted">@L["Devices_Example"] </span>@Example
         </div>
 
         <UnknownDevices Devices="_unknown" />

@@ -4,12 +4,12 @@
 <div class="calendar-page">
     <section class="calendar-main">
         <div class="calendar-toolbar">
-            <button class="icon-button icon-button--bordered" aria-label="Poprzedni miesiąc" @onclick="PreviousMonth">‹</button>
-            <h1 class="page-title">@_month.ToString("MMMM yyyy", Polish)</h1>
-            <button class="icon-button icon-button--bordered" aria-label="Następny miesiąc" @onclick="NextMonth">›</button>
+            <button class="icon-button icon-button--bordered" aria-label="@L["Calendar_PreviousMonth"]" @onclick="PreviousMonth">‹</button>
+            <h1 class="page-title">@_month.ToString("MMMM yyyy", CultureInfo.CurrentCulture)</h1>
+            <button class="icon-button icon-button--bordered" aria-label="@L["Calendar_NextMonth"]" @onclick="NextMonth">›</button>
             <div class="legend">
-                <span><i class="legend__swatch legend__swatch--approved"></i>Wydarzenie</span>
-                <span><i class="legend__swatch legend__swatch--proposal"></i>Propozycja z GPS</span>
+                <span><i class="legend__swatch legend__swatch--approved"></i>@L["Calendar_Event"]</span>
+                <span><i class="legend__swatch legend__swatch--proposal"></i>@L["Calendar_Proposal"]</span>
             </div>
         </div>
 
@@ -20,8 +20,6 @@
 </div>
 
 @code {
-    private static readonly System.Globalization.CultureInfo Polish = System.Globalization.CultureInfo.GetCultureInfo("pl-PL");
-
     // Today is hard-coded for the mockup (2026-12-28). Later: DateOnly.FromDateTime(DateTime.Today).
     private readonly DateOnly _today = new(2026, 12, 28);
 

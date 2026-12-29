@@ -1,19 +1,19 @@
 @inject IDeviceRepository Devices
 
-<nav class="side-nav" aria-label="Widoki">
+<nav class="side-nav" aria-label="@L["Nav_Views"]">
     <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
-        Lista (Dry-Run)
+        @L["Nav_Plan"]
     </NavLink>
 
     <NavLink class="nav-link" href="/kalendarz">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
-        Kalendarz
+        @L["Nav_Calendar"]
     </NavLink>
 
     <NavLink class="nav-link" href="/urzadzenia">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
-        Urządzenia
+        @L["Nav_Devices"]
         @if (_unknownCount > 0)
         {
             <span class="nav-badge">@_unknownCount</span>
@@ -21,9 +21,9 @@
     </NavLink>
 
     <div class="nav-session">
-        Ostatnia sesja<br />
-        <span class="nav-session__value">brak (v0.1)</span>
-        <button class="button button--ghost button--small" disabled title="Undo pojawi się w kroku 8">Cofnij (Undo)</button>
+        @L["Session_Last"]<br />
+        <span class="nav-session__value">@L["Session_None"]</span>
+        <button class="button button--ghost button--small" disabled title="@L["Undo_ComingSoon"]">@L["Undo"]</button>
     </div>
 </nav>
 

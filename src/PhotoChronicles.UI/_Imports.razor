@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Microsoft.Extensions.Localization
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Routing
 @using PhotoChronicles.Core.Abstractions
@@ -7,5 +8,8 @@
 @using PhotoChronicles.Core.Planning
 @using PhotoChronicles.UI.Components
 @using PhotoChronicles.UI.Layout
+@using PhotoChronicles.UI.Localization
 @using PhotoChronicles.UI.State
 @using PhotoChronicles.UI.Presentation
+
+@inject IStringLocalizer<Strings> L

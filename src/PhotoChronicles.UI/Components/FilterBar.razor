@@ -3,30 +3,21 @@
 @inject PlanState Plan
 
 <div class="filter-bar">
-    @foreach (var filter in _filters)
+    @foreach (var filter in Enum.GetValues<PlanFilter>())
     {
-        var isActive = Plan.Filter == filter.Value;
-        <button class="chip @(isActive ? "chip--active" : string.Empty)" @onclick="() => Plan.SetFilter(filter.Value)">
-            @filter.Label <span class="chip__count">@PlanFilterRules.Count(filter.Value, Plan.Items)</span>
+        var isActive = Plan.Filter == filter;
+        <button class="chip @(isActive ? "chip--active" : string.Empty)" @onclick="() => Plan.SetFilter(filter)">
+            @L[$"PlanFilter_{filter}"] <span class="chip__count">@PlanFilterRules.Count(filter, Plan.Items)</span>
         </button>
     }
 
     <label class="search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-        <input type="search" placeholder="Szukaj nazwy, miejsca, urządzenia…" aria-label="Szukaj" />
+        <input type="search" placeholder="@L["Search_Placeholder"]" aria-label="@L["Search"]" />
     </label>
 </div>
 
 @code {
-    private static readonly IReadOnlyList<(PlanFilter Value, string Label)> _filters =
-    [
-        (PlanFilter.All, "Wszystkie"),
-        (PlanFilter.Ok, "OK"),
-        (PlanFilter.MultipleLocationsInDay, "2+ lokalizacje w dniu"),
-        (PlanFilter.MissingDate, "Brak daty"),
-        (PlanFilter.Duplicates, "Duplikaty"),
-    ];
-
     protected override void OnInitialized() => Plan.Changed += StateHasChanged;
 
     public void Dispose() => Plan.Changed -= StateHasChanged;

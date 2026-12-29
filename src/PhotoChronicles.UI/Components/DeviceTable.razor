@@ -2,12 +2,12 @@
     <table class="device-table">
         <thead>
             <tr>
-                <th>Make / Model (EXIF)</th>
-                <th>Alias</th>
-                <th>Kategoria</th>
-                <th>Offset zegara</th>
-                <th>Pliki w archiwum</th>
-                <th><span class="visually-hidden">Akcje</span></th>
+                <th>@L["Device_MakeModel"]</th>
+                <th>@L["Device_Alias"]</th>
+                <th>@L["Device_Category"]</th>
+                <th>@L["Device_ClockOffset"]</th>
+                <th>@L["Device_ArchiveFiles"]</th>
+                <th><span class="visually-hidden">@L["Actions"]</span></th>
             </tr>
         </thead>
         <tbody>
@@ -19,11 +19,11 @@
                         <div class="mono small">@device.Model</div>
                     </td>
                     <td class="strong">@device.Alias</td>
-                    <td><span class="pill">@DeviceCategoryPresentation.Label(device.Category)</span></td>
+                    <td><span class="pill">@L[DeviceCategoryPresentation.LabelKey(device.Category)]</span></td>
                     <td><span class="mono small @(device.ClockOffset == TimeSpan.Zero ? "muted" : "accent")">@Formatting.Offset(device.ClockOffset)</span></td>
-                    <td>@device.FileCount.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("pl-PL"))</td>
+                    <td>@device.FileCount.ToString("N0", CultureInfo.CurrentCulture)</td>
                     <td class="align-right">
-                        <button class="button button--outline button--small" aria-label="Edytuj urządzenie" disabled title="Edycja w kroku 5">Edytuj</button>
+                        <button class="button button--outline button--small" aria-label="@L["Device_Edit"]" disabled title="@L["ComingSoon_Edit"]">@L["Edit"]</button>
                     </td>
                 </tr>
             }

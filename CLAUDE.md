@@ -4,7 +4,8 @@ Lokalna aplikacja .NET 10 do porządkowania rodzinnych zdjęć i filmów. Ustale
 
 ## Zasady
 - Odpowiadaj po polsku.
-- Kod po angielsku: komentarze, nazwy, SQL, testy, komunikaty wyjątków i logów. Po polsku tylko teksty widoczne w interfejsie i dokumentacja w `docs/`.
+- Kod po angielsku: komentarze, nazwy, SQL, testy, komunikaty wyjątków i logów. Po polsku tylko dokumentacja w `docs/` i polskie teksty interfejsu.
+- Teksty interfejsu nigdy na sztywno w `.razor`: klucz w `src/PhotoChronicles.UI/Localization/Strings.resx` (polski) i `Strings.en.resx` (angielski), w widoku `@L["Klucz"]`.
 - Commituj regularnie, po każdym skończonym kawałku z przechodzącymi testami. Potem `git push`, jeśli logowanie działa. Inne publikacje tylko za zgodą użytkownika.
 - Stare projekty MediaThor (`../archive/media-thor*`) są tylko do odczytu.
 - Przed pracą z kodem użyj skilla `csharp-standards`.
@@ -13,6 +14,7 @@ Lokalna aplikacja .NET 10 do porządkowania rodzinnych zdjęć i filmów. Ustale
 - `dotnet build`
 - `dotnet test tests/PhotoChronicles.Core.Tests` albo `dotnet test tests/PhotoChronicles.Data.Tests`
 - `dotnet run --project src/PhotoChronicles.Preview --urls http://localhost:5187`
+- Interfejs po angielsku: zmienna `PHOTOCHRONICLES_LANGUAGE=en` przed poleceniem.
 - `PhotoChronicles.Desktop` nie działa na tym Linuksie (za stare GLIBC), podgląd jest w Preview.
 
 ## Koszty
