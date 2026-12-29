@@ -22,4 +22,5 @@ Lokalna aplikacja .NET 10 do porządkowania rodzinnych zdjęć i filmów. Ustale
 - Większa zmiana: plan robi agent `planner` (tańszy model), koduje główna sesja (mocniejszy model).
 - Mała zmiana: bez planisty i bez innych agentów.
 - Czytaj potrzebne fragmenty plików. W trakcie pracy uruchamiaj testy zmienianego projektu, wszystkie raz na koniec.
+- Bez przeglądarki: nie uruchamiaj podglądu, Playwrighta ani zrzutów ekranu, dopóki użytkownik o to nie poprosi. Sprawdzaj testami klas i metod.
 - Przeglądy i procesy z wieloma agentami tylko na prośbę użytkownika.
