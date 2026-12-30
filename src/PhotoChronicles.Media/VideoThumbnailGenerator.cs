@@ -86,9 +86,11 @@ public sealed class VideoThumbnailGenerator : IThumbnailGenerator
     private static string? FindTool(string name)
     {
         var fileName = OperatingSystem.IsWindows() ? name + ".exe" : name;
+        // A single-file app unpacks itself elsewhere, so its base folder is not where the user put the program.
+        var programFolder = Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
         var folders = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
             .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-            .Prepend(AppContext.BaseDirectory);
+            .Prepend(programFolder);
         return folders.Select(folder => Path.Combine(folder, fileName)).FirstOrDefault(File.Exists);
     }
 }

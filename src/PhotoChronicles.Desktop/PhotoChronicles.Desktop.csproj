@@ -37,4 +37,13 @@
     <ProjectReference Include="..\PhotoChronicles.UI\PhotoChronicles.UI.csproj" />
   </ItemGroup>
 
+  <!-- The SDK leaves wwwroot next to a single-file app. Bundle it, so that the app really is one file. -->
+  <Target Name="BundleWebRoot" AfterTargets="PrepareForBundle" Condition="'$(PublishSingleFile)' == 'true'"
+          DependsOnTargets="CopyStaticWebAssetsToPublishDirectory;_SplitPublishStaticWebAssetsByCopyOptions">
+    <ItemGroup>
+      <FilesToBundle Include="@(_PublishStaticWebAssetsTargetPath)" RelativePath="%(_PublishStaticWebAssetsTargetPath.TargetPath)" />
+    </ItemGroup>
+    <Error Condition="'@(_PublishStaticWebAssetsTargetPath)' == ''" Text="No wwwroot files were found for the single-file app." />
+  </Target>
+
 </Project>
