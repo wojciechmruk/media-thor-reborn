@@ -14,7 +14,7 @@ public sealed class FolderScanner(
     IScanRepository repository) : IFolderScanner
 {
     /// <summary>Raise when metadata reading improves, so that known files are read again.</summary>
-    public const int MetadataVersion = 1;
+    public const int MetadataVersion = 2;
 
     private const int BatchSize = 200;
     private static readonly TimeSpan BatchInterval = TimeSpan.FromSeconds(5);

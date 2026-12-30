@@ -88,6 +88,10 @@ public static class TestMediaCatalog
             Taken(Phone with { Latitude = 52.2304 }, "2025:08:01 12:04:00"), "2025-08-01 12:04:00"),
         Video("gps/VID_20250801_121223.mp4", "Phone video with a position", "2025-08-01 11:12:31",
             "2025-08-01 10:12:31", "2025-08-01 12:12:23", DateSources.FileName, 52.2304, 21.0020),
+        Raw("gps/GX010002_20250801_121300.MP4", "GoPro video with the position only in the telemetry track", "2025-08-01 12:13:20",
+            Mp4Encoder.EncodeGoProTelemetry("gopro gps", Date("2025-08-01 10:13:08"),
+                GoProTelemetryEncoder.Gps5("HERO11 Black", 0, 0, fix: 0), GoProTelemetryEncoder.Gps5("HERO11 Black", 52.2304, 21.0020)),
+            new(Date("2025-08-01 12:13:00"), DateSources.FileName, 52.2304, 21.0020, "GoPro", "HERO11 Black")),
 
         // Damaged files and duplicates
         Raw("damaged/IMG_20250728_150000.jpg", "EXIF block points outside of the file",

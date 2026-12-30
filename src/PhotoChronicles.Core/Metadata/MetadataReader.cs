@@ -1,5 +1,6 @@
 using MetadataExtractor;
 using PhotoChronicles.Core.Abstractions;
+using PhotoChronicles.Core.Metadata.Video;
 using PhotoChronicles.Core.Scanning;
 using MetadataDirectory = MetadataExtractor.Directory;
 
@@ -22,11 +23,11 @@ public sealed class MetadataReader(IEnumerable<IDateSource> dateSources, TimePro
         return new MediaMetadata(
             dates,
             DateSelector.Select(dates, timeProvider.GetLocalNow().DateTime),
-            EmbeddedDetails.Position(content.Directories),
+            EmbeddedDetails.Position(content.Directories) ?? content.GoPro?.Position ?? content.SidecarPosition,
             size?.Width,
             size?.Height,
-            EmbeddedDetails.Make(content.Directories),
-            EmbeddedDetails.Model(content.Directories));
+            EmbeddedDetails.Make(content.Directories) ?? (content.GoPro?.Model is null ? null : "GoPro"),
+            EmbeddedDetails.Model(content.Directories) ?? content.GoPro?.Model);
     }
 
     private static MediaContent ReadContent(DiscoveredFile file)
@@ -35,11 +36,19 @@ public sealed class MetadataReader(IEnumerable<IDateSource> dateSources, TimePro
         using var stream = File.OpenRead(file.Path);
 
         var directories = IgnoreDamage<IReadOnlyList<MetadataDirectory>>(() => ImageMetadataReader.ReadMetadata(stream));
-        var goProTime = file.Kind == ScannedFileKind.Video
-            ? IgnoreDamage<TimeOnly?>(() => GoProTimecodeReader.Read(stream))
-            : null;
+        var content = new MediaContent(file, directories ?? []);
+        if (file.Kind != ScannedFileKind.Video)
+        {
+            return content;
+        }
 
-        return new MediaContent(file, directories ?? []) { GoProLocalTime = goProTime };
+        var tracks = IgnoreDamage(() => Mp4Reader.ReadTracks(stream)) ?? [];
+        return content with
+        {
+            GoProLocalTime = IgnoreDamage(() => GoProTimecodeReader.Read(stream, tracks)),
+            GoPro = IgnoreDamage(() => GoProTelemetryReader.Read(stream, tracks)),
+            SidecarPosition = IgnoreDamage(() => SubtitlePositionReader.Read(file.Path)),
+        };
     }
 
     // Parsers fail in many ways on damaged or unsupported files; dates from the name and disk still count.

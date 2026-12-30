@@ -67,6 +67,52 @@ public static class Mp4Encoder
         ];
     }
 
+    /// <summary>GoPro video with a telemetry track, one payload per second.</summary>
+    public static byte[] EncodeGoProTelemetry(string comment, DateTime createdUtc, params byte[][] payloads)
+    {
+        var time = BigEndian.UInt32((uint)(createdUtc - Epoch).TotalSeconds);
+        var fileType = Box("ftyp"u8, [.. "mp41"u8, .. BigEndian.UInt32(0), .. "mp41"u8]);
+        var offsets = new List<byte>();
+        var offset = fileType.Length + BoxHeaderSize;
+        foreach (var payload in payloads)
+        {
+            offsets.AddRange(BigEndian.UInt32((uint)offset));
+            offset += payload.Length;
+        }
+
+        var count = BigEndian.UInt32((uint)payloads.Length);
+        return
+        [
+            .. fileType,
+            .. Box("mdat"u8, payloads.SelectMany(payload => payload).ToArray()),
+            .. Box("free"u8, System.Text.Encoding.UTF8.GetBytes(comment)),
+            .. Box("moov"u8,
+            [
+                .. MovieHeader(time),
+                .. Box("trak"u8,
+                [
+                    .. TrackHeader(time),
+                    .. Box("mdia"u8,
+                    [
+                        .. MediaHeader(time),
+                        .. Handler("meta"u8, "GoPro MET"u8),
+                        .. Box("minf"u8, Box("stbl"u8,
+                        [
+                            .. Box("stsd"u8,
+                                [.. new byte[4], .. BigEndian.UInt32(1), .. BigEndian.UInt32(16), .. "gpmd"u8, .. new byte[6], 0, 1]),
+                            .. Box("stsz"u8,
+                            [
+                                .. new byte[8], .. count,
+                                .. payloads.SelectMany(payload => BigEndian.UInt32((uint)payload.Length)),
+                            ]),
+                            .. Box("stco"u8, [.. new byte[4], .. count, .. offsets]),
+                        ])),
+                    ]),
+                ]),
+            ]),
+        ];
+    }
+
     private static byte[] MovieHeader(byte[] time) => Box("mvhd"u8,
     [
         .. new byte[4], .. time, .. time, .. BigEndian.UInt32(Timescale), .. BigEndian.UInt32(DurationMs),

@@ -21,7 +21,7 @@ internal static partial class EmbeddedDetails
     {
         foreach (var gps in directories.OfType<GpsDirectory>())
         {
-            if (gps.TryGetGeoLocation(out var location) && Validate(location.Latitude, location.Longitude) is { } point)
+            if (gps.TryGetGeoLocation(out var location) && GeoPoint.FromDevice(location.Latitude, location.Longitude) is { } point)
             {
                 return point;
             }
@@ -85,17 +85,11 @@ internal static partial class EmbeddedDetails
     {
         var match = Iso6709Pattern().Match(text ?? "");
         return match.Success
-            ? Validate(Number(match.Groups["latitude"]), Number(match.Groups["longitude"]))
+            ? GeoPoint.FromDevice(Number(match.Groups["latitude"]), Number(match.Groups["longitude"]))
             : null;
 
         static double Number(Group group) => double.Parse(group.Value, CultureInfo.InvariantCulture);
     }
-
-    // Devices without a signal write 0,0, a point in the Atlantic.
-    private static GeoPoint? Validate(double latitude, double longitude) =>
-        Math.Abs(latitude) <= 90 && Math.Abs(longitude) <= 180 && (latitude, longitude) != (0, 0)
-            ? new GeoPoint(latitude, longitude)
-            : null;
 
     [GeneratedRegex(@"^(?<latitude>[+-][0-9]{1,2}(\.[0-9]+)?)(?<longitude>[+-][0-9]{1,3}(\.[0-9]+)?)(?![0-9.])")]
     private static partial Regex Iso6709Pattern();

@@ -12,7 +12,9 @@ public sealed class TestMediaTests : IDisposable
 
     public static TheoryData<string> ExifPaths => PathsWhere(item => item.Expected.Source == DateSources.ExifOriginal);
 
-    public static TheoryData<string> PositionPaths => PathsWhere(item => item.Expected.Latitude is not null);
+    // MetadataExtractor, used here as an independent check, does not read the GoPro telemetry track.
+    public static TheoryData<string> PositionPaths => PathsWhere(item =>
+        item.Expected.Latitude is not null && !Path.GetFileName(item.RelativePath).StartsWith("GX", StringComparison.Ordinal));
 
     [Theory]
     [MemberData(nameof(ExifPaths))]
