@@ -20,7 +20,7 @@ public sealed class SchemaTests : DatabaseTest
 
         Assert.Equal(
             ["action_log", "calendar_events", "device_profiles", "execute_sessions", "file_dates",
-             "files", "folder_names", "geocode_cache", "recent_folders", "scans", "settings", "unknown_devices"],
+             "files", "folder_names", "geocode_cache", "kept_folders", "recent_folders", "scans", "settings", "unknown_devices"],
             tables);
         Assert.Equal("wal", Scalar("PRAGMA journal_mode"));
     }

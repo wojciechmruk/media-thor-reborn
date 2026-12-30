@@ -58,6 +58,8 @@ public sealed class FolderNameTests
     [InlineData("20200601_panorama1")]
     [InlineData("HERO11 Black 1")]
     [InlineData("100LGDSC1")]
+    [InlineData("dzień 2")]
+    [InlineData("część 1")]
     public void Parse_MeaninglessName_IsRejected(string folder) => Assert.Null(FolderNameParser.Parse(folder).Name);
 
     [Theory]

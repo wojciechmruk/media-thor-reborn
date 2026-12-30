@@ -22,12 +22,12 @@ public static partial class FolderNameParser
         unsorted review download downloads desktop documents sent received screenshot screenshots untitled temp tmp
         test tests data archive all from the source sources
         target fotos album albums home user users upload uploads auto move nas synology screenrecorder recording recordings
-        panorama burst hero black to be checked check sort of and in
+        day part panorama burst hero black to be checked check sort of and in
         zdjecie zdjecia zdjec foto fotka fotki fotografie obraz obrazy wideo filmy filmow filmiki plik pliki plikow
         nowy nowa nowe stary stara stare moje moj aparat aparatu kamera kamery telefon telefonu komorka komorki dron
         drona karta karty dysk dysku kopia kopie zapasowa duplikaty oryginal oryginaly uporzadkowane posortowane
         nieposortowane weryfikacji inne rozne pobrane pulpit dokumenty zrzut zrzuty ekranu bez nazwy archiwum
-        ulozenia posortowania sprawdzenia przejrzenia usuniecia usuwac do z ze i a w
+        dzien czesc ulozenia posortowania sprawdzenia przejrzenia usuniecia usuwac do z ze i a w
         wszystko wszystkie testy testowe
         android iphone apple samsung xiaomi huawei pixel gopro dji nikon canon sony whatsapp telegram messenger
         signal viber facebook instagram google onedrive dropbox icloud

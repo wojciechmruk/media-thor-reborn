@@ -1,0 +1,60 @@
+@page "/ustawienia"
+@inject ISettingsRepository Settings
+@inject IThumbnailStore Thumbnails
+
+<div class="devices-page">
+    <section class="devices-main">
+        <h1 class="page-title">@L["Settings_Title"]</h1>
+
+        <div class="settings-row">
+            <div>
+                <b>@L["Settings_Language"]</b>
+                <div class="muted small">@L["Settings_LanguageHint"]</div>
+            </div>
+            <div class="segmented" role="group" aria-label="@L["Settings_Language"]">
+                @foreach (var language in UiLanguage.Supported)
+                {
+                    <button class="segmented__item @(_language == language ? "segmented__item--active" : string.Empty)"
+                            @onclick="() => SetLanguageAsync(language)">@UiLanguage.Resolve(language).Parent.NativeName</button>
+                }
+            </div>
+        </div>
+        @if (_isRestartNeeded)
+        {
+            <p class="accent" role="status">@L["Settings_Restart"]</p>
+        }
+
+        <div class="settings-row">
+            <div>
+                <b>@L["Settings_Videos"]</b>
+                <div class="muted small">@L[Thumbnails.SupportsVideo ? "Settings_FfmpegFound" : "Settings_FfmpegMissing"]</div>
+            </div>
+        </div>
+
+        @if (Path.GetDirectoryName(Thumbnails.Folder) is { } folder)
+        {
+            <div class="settings-row">
+                <div>
+                    <b>@L["Settings_Data"]</b>
+                    <div class="mono">@folder</div>
+                    <div class="muted small">@L["Settings_DataHint"]</div>
+                </div>
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    private string _language = string.Empty;
+    private bool _isRestartNeeded;
+
+    protected override async Task OnInitializedAsync() =>
+        _language = await Settings.GetLanguageAsync() ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    private async Task SetLanguageAsync(string language)
+    {
+        await Settings.SetLanguageAsync(language);
+        _language = language;
+        _isRestartNeeded = language != CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    }
+}

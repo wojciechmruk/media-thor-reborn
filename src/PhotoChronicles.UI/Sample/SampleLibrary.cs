@@ -9,6 +9,8 @@ public sealed class SampleLibrary : IFolderScanner, IPlanner, IThumbnailStore
 {
     public string? Folder => null;
 
+    public bool SupportsVideo => false;
+
     public Task<ScanResult> ScanAsync(
         string root, IProgress<ScanProgress>? progress = null, CancellationToken cancellationToken = default) =>
         Task.FromResult(new ScanResult(0, 0, 0, 0, 0, 0, []));

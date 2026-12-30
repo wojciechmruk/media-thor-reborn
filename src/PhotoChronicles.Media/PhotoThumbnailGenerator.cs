@@ -11,6 +11,8 @@ public sealed class PhotoThumbnailGenerator : IThumbnailGenerator
 
     public MediaKind Kind => MediaKind.Photo;
 
+    public bool IsAvailable => true;
+
     // Decoding is CPU work without an async version, so it runs outside of the UI thread.
     public Task<bool> TryCreateAsync(
         string sourcePath, string targetPath, int size, CancellationToken cancellationToken) =>

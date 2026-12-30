@@ -21,10 +21,11 @@ public static class UiLanguage
     public static CultureInfo Resolve(string? language) =>
         CultureInfo.GetCultureInfo(CultureNames.GetValueOrDefault(language ?? string.Empty, "pl-PL"));
 
-    /// <summary>Call once at startup, before the UI is rendered.</summary>
-    public static void ApplyFromEnvironment()
+    /// <summary>Call once at startup, before the UI is rendered. The environment variable wins over the saved choice.</summary>
+    public static void Apply(string? savedLanguage)
     {
-        var culture = Resolve(Environment.GetEnvironmentVariable(EnvironmentVariable));
+        var culture = Resolve(
+            Environment.GetEnvironmentVariable(EnvironmentVariable) is { Length: > 0 } forced ? forced : savedLanguage);
 
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;

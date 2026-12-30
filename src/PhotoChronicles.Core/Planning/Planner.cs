@@ -25,8 +25,13 @@ public sealed class Planner(
             sourceRoot,
             await folderNames.GetAsync(cancellationToken),
             files.Select(file => file.DeviceAlias).Distinct());
+        var kept = await folderNames.GetKeptAsync(cancellationToken);
         files = AssignPlaces(
-            files.Select(file => file with { Label = names.Resolve(file.Path) }).ToList(),
+            files.Select(file => file with
+            {
+                Label = names.Resolve(file.Path),
+                KeptFolder = KeptFolders.Find(file.Path, sourceRoot, kept),
+            }).ToList(),
             new PlaceBook(await places.GetAsync(cancellationToken)));
 
         var archived = targetRoot is null ? new HashSet<string>() : await plan.GetArchivedHashesAsync(targetRoot, cancellationToken);

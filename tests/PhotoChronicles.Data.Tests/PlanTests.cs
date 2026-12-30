@@ -73,6 +73,38 @@ public sealed class PlanTests : DatabaseTest
     }
 
     [Fact]
+    public async Task Rebuild_KeptFolder_IsNotSplitUntilReleased()
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_source, "Wakacje", "dzien 2")).Parent!.FullName;
+        File.WriteAllText(Path.Combine(folder, "IMG_20250728_091643.jpg"), "first day");
+        File.WriteAllText(Path.Combine(folder, "dzien 2", "IMG_20250729_091643.jpg"), "second day");
+        var names = _services.GetRequiredService<IFolderNameRepository>();
+
+        await names.SetKeptAsync(folder, true);
+        await names.SetKeptAsync(folder, true);
+        await ScanAndPlanAsync();
+        Assert.Equal(
+            ["2025/07/Wakacje/IMG_20250728_091643.jpg", "2025/07/Wakacje/dzien_2/IMG_20250729_091643.jpg"],
+            (await Plan.GetPlanAsync(_source)).Select(item => item.TargetPath));
+
+        await names.SetKeptAsync(folder, false);
+        await ScanAndPlanAsync();
+        Assert.All(await Plan.GetPlanAsync(_source), item => Assert.Contains("_Wakacje/", item.TargetPath));
+    }
+
+    [Fact]
+    public async Task Settings_Language_IsRemembered()
+    {
+        var settings = _services.GetRequiredService<ISettingsRepository>();
+        Assert.Null(await settings.GetLanguageAsync());
+
+        await settings.SetLanguageAsync("en");
+
+        Assert.Equal("en", await settings.GetLanguageAsync());
+        Assert.Equal(TargetLayout.DeviceSubfolders, await settings.GetLayoutAsync());
+    }
+
+    [Fact]
     public async Task Rebuild_KnownPlace_NamesPhotosWithoutBetterName()
     {
         var folder = Directory.CreateDirectory(Path.Combine(_source, "02")).FullName;

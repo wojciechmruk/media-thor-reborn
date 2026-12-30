@@ -119,6 +119,13 @@ public sealed class LibraryState(
         await RefreshAsync();
     }
 
+    /// <summary>Moves the folder whole to the target, or sorts its files again.</summary>
+    public async Task SetFolderKeptAsync(string folder, bool isKept)
+    {
+        await folderNames.SetKeptAsync(folder, isKept);
+        await RefreshAsync();
+    }
+
     // Closing the window or the tab stops the scan.
     public void Dispose() => _scan?.Cancel();
 

@@ -10,6 +10,7 @@ namespace PhotoChronicles.Core.Planning;
 /// <param name="IsPreferred">Chosen by the user among identical files.</param>
 /// <param name="Label">Name taken from the source folder.</param>
 /// <param name="Place">Name of the place, used when there is no better name.</param>
+/// <param name="KeptFolder">Source folder that goes to the target whole.</param>
 public sealed record PlanInput(
     long Id,
     string FileName,
@@ -21,7 +22,8 @@ public sealed record PlanInput(
     string Path = "",
     FolderLabel? Label = null,
     GeoPoint? Location = null,
-    string? Place = null);
+    string? Place = null,
+    string? KeptFolder = null);
 
 /// <param name="Label">Name of the source folder or place, when it was used instead of a calendar event.</param>
 /// <param name="TargetPath">Relative to the target folder, with '/' separators; null for files left where they are.</param>
@@ -45,11 +47,14 @@ public sealed class PlanBuilder
     // Windows and most external drives ignore letter case, so names differing only by case collide there.
     private readonly HashSet<string> _taken = new(StringComparer.OrdinalIgnoreCase);
 
-    private PlanBuilder(PlanRules rules) => _rules = rules;
+    private readonly IReadOnlyDictionary<string, string> _keptTargets;
+
+    private PlanBuilder(PlanRules rules, IReadOnlyDictionary<string, string> keptTargets) =>
+        (_rules, _keptTargets) = (rules, keptTargets);
 
     public static IReadOnlyList<PlanDecision> Build(IReadOnlyCollection<PlanInput> files, PlanRules rules)
     {
-        var builder = new PlanBuilder(rules);
+        var builder = new PlanBuilder(rules, KeptFolders.FindTargets(files));
         var ids = files.Select(file => file.Id).ToHashSet();
         var companions = files.Where(IsAttached).ToLookup(file => file.CompanionOfId!.Value);
         var owners = files.Where(file => !IsAttached(file)).ToList();
@@ -77,9 +82,14 @@ public sealed class PlanBuilder
         bool IsAttached(PlanInput file) => file.CompanionOfId is { } owner && ids.Contains(owner);
     }
 
-    // The choice of the user comes first, then a copy from a folder with a meaningful name. Copies usually have longer names: "IMG_1 (copy).jpg", "IMG_1(1).jpg".
+    // The choice of the user comes first, then a copy from a kept folder or one with a meaningful name.
+    // Copies usually have longer names: "IMG_1 (copy).jpg", "IMG_1(1).jpg".
     private static PlanInput ChooseOriginal(IEnumerable<PlanInput> identical) =>
-        identical.MinBy(file => (file.IsPreferred ? 0 : 1, file.Label is { Name.Length: > 0 } ? 0 : 1, file.FileName.Length))!;
+        identical.MinBy(file => (
+            file.IsPreferred ? 0 : 1,
+            file.KeptFolder is not null ? 0 : 1,
+            file.Label is { Name.Length: > 0 } ? 0 : 1,
+            file.FileName.Length))!;
 
     private void Skip(IReadOnlyList<PlanInput> group)
     {
@@ -92,25 +102,44 @@ public sealed class PlanBuilder
     private void Place(IReadOnlyList<PlanInput> group)
     {
         var owner = group[0];
+        if (owner.KeptFolder is { } kept && _keptTargets.TryGetValue(kept, out var keptTarget))
+        {
+            Save(group, keptTarget + KeptFolders.RelativeFolder(owner), (file, number) => AddNumber(file.FileName, number),
+                PlanStatus.Ok, null, Path.GetFileName(kept));
+            return;
+        }
+
         var (match, label) = FindName(owner);
         var folder = Folder(owner, match?.Entry, label);
 
+        var status = owner.Date is null ? PlanStatus.MissingDate
+            : match is { IsAmbiguous: true } ? PlanStatus.MultipleLocationsInDay
+            : PlanStatus.Ok;
+        var name = label?.Name ?? (match is null && owner.Date is not null ? owner.Place : null);
+        Save(group, folder, (file, number) => FileName(file, owner, number), status, match?.Entry.Id, name);
+    }
+
+    private void Save(
+        IReadOnlyList<PlanInput> group, string folder, Func<PlanInput, int, string> fileName,
+        PlanStatus status, long? eventId, string? label)
+    {
         // A video and its companions get the same suffix, otherwise they would no longer match by name.
         var number = 1;
-        while (group.Any(file => IsTaken(folder + FileName(file, owner, number))))
+        while (group.Any(file => IsTaken(folder + fileName(file, number))))
         {
             number++;
         }
 
-        var status = owner.Date is null ? PlanStatus.MissingDate
-            : match is { IsAmbiguous: true } ? PlanStatus.MultipleLocationsInDay
-            : number > 1 ? PlanStatus.Conflict
-            : PlanStatus.Ok;
+        if (status == PlanStatus.Ok && number > 1)
+        {
+            status = PlanStatus.Conflict;
+        }
+
         foreach (var file in group)
         {
-            var target = folder + FileName(file, owner, number);
+            var target = folder + fileName(file, number);
             _taken.Add(target);
-            _decisions[file.Id] = new PlanDecision(file.Id, target, status, match?.Entry.Id, label?.Name ?? (match is null && owner.Date is not null ? owner.Place : null));
+            _decisions[file.Id] = new PlanDecision(file.Id, target, status, eventId, label);
         }
     }
 
@@ -154,14 +183,20 @@ public sealed class PlanBuilder
 
     private string FileName(PlanInput file, PlanInput owner, int number)
     {
-        var name = Path.GetFileNameWithoutExtension(file.FileName);
-        if (_rules.Layout == TargetLayout.SingleFolder && owner.Date is { } date)
+        if (_rules.Layout != TargetLayout.SingleFolder || owner.Date is not { } date)
         {
-            var device = EventNaming.FolderText(owner.DeviceAlias);
-            name = date.ToString("yyyy-MM-dd_HHmmss", CultureInfo.InvariantCulture) + (device.Length > 0 ? $"_{device}" : "");
+            return AddNumber(file.FileName, number);
         }
 
-        var suffix = number == 1 ? "" : string.Create(CultureInfo.InvariantCulture, $"_{number}");
-        return name + suffix + Path.GetExtension(file.FileName);
+        var device = EventNaming.FolderText(owner.DeviceAlias);
+        var name = date.ToString("yyyy-MM-dd_HHmmss", CultureInfo.InvariantCulture) + (device.Length > 0 ? $"_{device}" : "");
+        return AddNumber(name + Path.GetExtension(file.FileName), number);
     }
+
+    private static string AddNumber(string fileName, int number) =>
+        number == 1
+            ? fileName
+            : string.Create(
+                CultureInfo.InvariantCulture,
+                $"{Path.GetFileNameWithoutExtension(fileName)}_{number}{Path.GetExtension(fileName)}");
 }

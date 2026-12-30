@@ -21,6 +21,8 @@ public sealed partial class ThumbnailStore(string folder, IEnumerable<IThumbnail
 
     public string Folder => folder;
 
+    public bool SupportsVideo => _generators.TryGetValue(MediaKind.Video, out var generator) && generator.IsAvailable;
+
     public async Task<byte[]?> GetAsync(ThumbnailRequest request, CancellationToken cancellationToken = default)
     {
         if (!HashPattern().IsMatch(request.Hash) || _failed.ContainsKey(request.Hash))

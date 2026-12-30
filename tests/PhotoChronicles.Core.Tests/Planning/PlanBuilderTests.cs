@@ -125,6 +125,51 @@ public sealed class PlanBuilderTests
                 Rules with { Events = [Event(7, "Siemiany")] })[0].TargetPath);
 
     [Fact]
+    public void Build_KeptFolder_GoesWholeWithNameAndSubfolders()
+    {
+        var root = Path.GetFullPath("/photos/Ślub Kasi");
+
+        var plan = PlanBuilder.Build(
+            [
+                Kept(File(1, "b.jpg", Day.AddYears(1)), root, "Kościół"),
+                Kept(File(2, "a.jpg", Day) with { DeviceAlias = "Phone" }, root),
+                Kept(File(3, "scan.jpg", null), root),
+                Kept(File(4, "scan.jpg", null), root),
+            ],
+            Rules with { Events = [Event(7, "Siemiany")], Layout = TargetLayout.SingleFolder });
+
+        Assert.Equal(
+            [
+                new(1, "2025/07/Slub_Kasi/Kosciol/b.jpg", PlanStatus.Ok, null, "Ślub Kasi"),
+                new(2, "2025/07/Slub_Kasi/a.jpg", PlanStatus.Ok, null, "Ślub Kasi"),
+                new(3, "2025/07/Slub_Kasi/scan.jpg", PlanStatus.Ok, null, "Ślub Kasi"),
+                new(4, "2025/07/Slub_Kasi/scan_2.jpg", PlanStatus.Conflict, null, "Ślub Kasi"),
+            ],
+            plan);
+    }
+
+    [Fact]
+    public void Build_KeptFolderWithDateInName_UsesThatDate() =>
+        Assert.Equal(
+            "2026/03/2026-03-08-Portlaoise-bowling/a.jpg",
+            Build(Kept(File(1, "a.jpg", Day), Path.GetFullPath("/photos/2026-03-08-Portlaoise-bowling")))[0].TargetPath);
+
+    [Fact]
+    public void Build_KeptFolderWithoutAnyDate_GoesToReview() =>
+        Assert.Equal(PlanStatus.MissingDate, Build(Kept(File(1, "a.jpg", null), Path.GetFullPath("/photos/x")))[0].Status);
+
+    [Fact]
+    public void KeptFolders_Find_ReturnsTheClosestInsideTheSource()
+    {
+        var root = Path.GetFullPath("/photos");
+        string[] kept = [Path.Combine(root, "a"), Path.Combine(root, "a", "b"), Path.GetFullPath("/")];
+
+        Assert.Equal(kept[1], KeptFolders.Find(Path.Combine(root, "a", "b", "x.jpg"), root, kept));
+        Assert.Equal(kept[0], KeptFolders.Find(Path.Combine(root, "a", "bc", "x.jpg"), root, kept));
+        Assert.Null(KeptFolders.Find(Path.Combine(root, "x.jpg"), root, kept));
+    }
+
+    [Fact]
     public void Build_Place_IsUsedOnlyWithoutBetterName()
     {
         var file = File(1, "a.jpg", Day) with { Place = "Łeba" };
@@ -173,6 +218,9 @@ public sealed class PlanBuilderTests
     // Every file has its own content unless a test says otherwise.
     private static PlanInput File(long id, string name, DateTime? date, long? companionOf = null) =>
         new(id, name, date, $"hash-{id}", CompanionOfId: companionOf);
+
+    private static PlanInput Kept(PlanInput file, string folder, string subfolder = "") =>
+        file with { KeptFolder = folder, Path = Path.Combine(folder, subfolder, file.FileName) };
 
     private static FolderLabel Label(string name) => new("/photos/folder", name, IsManual: false);
 

@@ -1,4 +1,5 @@
 using PhotoChronicles.Core;
+using PhotoChronicles.Core.Abstractions;
 using PhotoChronicles.Preview.Components;
 using PhotoChronicles.Data;
 using PhotoChronicles.Geocoding;
@@ -8,8 +9,6 @@ using PhotoChronicles.UI.Localization;
 using PhotoChronicles.UI.Sample;
 
 // Browser preview of the UI (interactive server rendering). Does not replace the Photino host.
-UiLanguage.ApplyFromEnvironment();
-
 var builder = WebApplication.CreateBuilder(args);
 
 // Without launchSettings the host starts as Production, where static files from the UI library (CSS)
@@ -33,6 +32,7 @@ else
 }
 
 var app = builder.Build();
+UiLanguage.Apply(await app.Services.GetRequiredService<ISettingsRepository>().GetLanguageAsync());
 
 app.UseStaticFiles();
 app.UseAntiforgery();

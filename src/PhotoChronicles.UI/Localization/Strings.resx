@@ -15,13 +15,12 @@
   <data name="Calendar_NextMonth" xml:space="preserve"><value>Następny miesiąc</value></data>
   <data name="Calendar_PreviousMonth" xml:space="preserve"><value>Poprzedni miesiąc</value></data>
   <data name="Calendar_Proposal" xml:space="preserve"><value>Propozycja</value></data>
-  <data name="ComingSoon_Calendar" xml:space="preserve"><value>Wkrótce</value></data>
   <data name="Counter_Duplicates" xml:space="preserve"><value>duplikaty</value></data>
   <data name="Counter_Files" xml:space="preserve"><value>plików</value></data>
   <data name="Counter_Warnings" xml:space="preserve"><value>ostrzeżenia</value></data>
   <data name="Details_Close" xml:space="preserve"><value>Zamknij panel</value></data>
   <data name="Details_CorrectedDate" xml:space="preserve"><value>Po korekcie</value></data>
-  <data name="Details_CreateEvent" xml:space="preserve"><value>Utwórz wydarzenie z tego pliku</value></data>
+  <data name="Details_CreateEvent" xml:space="preserve"><value>Wydarzenie w kalendarzu…</value></data>
   <data name="Details_Device" xml:space="preserve"><value>Urządzenie</value></data>
   <data name="Details_Gps" xml:space="preserve"><value>GPS</value></data>
   <data name="Details_Hash" xml:space="preserve"><value>Hash</value></data>
@@ -148,6 +147,18 @@
   <data name="Folder_NoSubfolders" xml:space="preserve"><value>Brak podfolderów</value></data>
   <data name="Folder_MediaCount" xml:space="preserve"><value>Zdjęcia i filmy bezpośrednio w tym folderze: {0}</value></data>
   <data name="Execution_NoSource" xml:space="preserve"><value>Zacznij od wyboru folderu źródłowego na górze.</value></data>
+  <data name="Folder_Keep" xml:space="preserve"><value>Zostaw folder, jak jest</value></data>
+  <data name="Folder_KeepHint" xml:space="preserve"><value>Trafi do celu w całości, z nazwą i podfolderami.</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Ustawienia</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Ustawienia</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Język</value></data>
+  <data name="Settings_LanguageHint" xml:space="preserve"><value>Zmiana działa po ponownym uruchomieniu programu.</value></data>
+  <data name="Settings_Restart" xml:space="preserve"><value>Zapisane. Uruchom program ponownie, żeby zmienić język.</value></data>
+  <data name="Settings_Videos" xml:space="preserve"><value>Miniatury filmów</value></data>
+  <data name="Settings_FfmpegFound" xml:space="preserve"><value>Działają, FFmpeg jest zainstalowany.</value></data>
+  <data name="Settings_FfmpegMissing" xml:space="preserve"><value>Brak FFmpeg, więc filmy mają ikonę. Linux: sudo apt install ffmpeg. Windows: winget install ffmpeg albo pliki ffmpeg.exe i ffprobe.exe obok programu.</value></data>
+  <data name="Settings_Data" xml:space="preserve"><value>Baza i miniatury</value></data>
+  <data name="Settings_DataHint" xml:space="preserve"><value>Kopia zapasowa tego folderu wystarczy, żeby zachować kalendarz i ustawienia.</value></data>
   <data name="OperationMode" xml:space="preserve"><value>Tryb operacji</value></data>
   <data name="OperationMode_Copy" xml:space="preserve"><value>Kopiuj</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Nie znaleziono strony.</value></data>

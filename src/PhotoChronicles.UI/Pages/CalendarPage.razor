@@ -28,6 +28,12 @@
 </div>
 
 @code {
+    [SupplyParameterFromQuery(Name = "day")]
+    public DateOnly? Day { get; set; }
+
+    [SupplyParameterFromQuery(Name = "title")]
+    public string? Title { get; set; }
+
     private readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
 
     private DateOnly _month;
@@ -38,8 +44,17 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _month = new DateOnly(_today.Year, _today.Month, 1);
+        var day = Day ?? _today;
+        _month = new DateOnly(day.Year, day.Month, 1);
         await LoadMonthAsync();
+
+        // Opened from a photo: show the event of that day or start a new one.
+        if (Day is { } requested)
+        {
+            _selected = _entries.FirstOrDefault(entry =>
+                    entry.Kind == CalendarEntryKind.Approved && entry.FirstDay <= requested && requested <= entry.LastDay)
+                ?? NewEntry(requested, Title ?? string.Empty);
+        }
     }
 
     private async Task LoadMonthAsync()
@@ -66,8 +81,10 @@
 
     private DateOnly NewEntryDay => _today.Year == _month.Year && _today.Month == _month.Month ? _today : _month;
 
-    private void AddOn(DateOnly day) => _selected = new CalendarEntry(
-        0, day, day, null, null, string.Empty, string.Empty, null, CalendarEntryKind.Approved, 0);
+    private void AddOn(DateOnly day) => _selected = NewEntry(day, string.Empty);
+
+    private static CalendarEntry NewEntry(DateOnly day, string title) => new(
+        0, day, day, null, null, title, string.Empty, null, CalendarEntryKind.Approved, 0);
 
     private async Task SaveAsync(CalendarEntry entry)
     {

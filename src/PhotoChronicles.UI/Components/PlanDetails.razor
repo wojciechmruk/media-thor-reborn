@@ -1,5 +1,6 @@
 @inject PlanState Plan
 @inject LibraryState Library
+@inject NavigationManager Navigation
 
 <aside class="details" aria-label="@L["Details_Label"]">
     <div class="details__header">
@@ -52,7 +53,7 @@
     <div class="details__target">
         <label class="field-label" for="target-path">@L["Details_TargetPath"]</label>
         <input id="target-path" class="field-input mono" value="@(Item.TargetPath.Length > 0 ? Item.TargetPath : L["Plan_Skipped"])" readonly />
-        <button class="button button--outline button--block" disabled title="@L["ComingSoon_Calendar"]">
+        <button class="button button--outline button--block" disabled="@(Item.Date is null)" @onclick="OpenCalendar">
             @L["Details_CreateEvent"]
         </button>
     </div>
@@ -67,6 +68,14 @@
 
     private IReadOnlyList<PlanItem> Copies =>
         Plan.Items.Where(item => item.Id != Item.Id && item.Hash == Item.Hash).ToList();
+
+    private void OpenCalendar() => Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(
+        "/kalendarz",
+        new Dictionary<string, object?>
+        {
+            ["day"] = Item.Date is { } date ? DateOnly.FromDateTime(date.DateTime) : null,
+            ["title"] = Item.EventName.Length > 0 ? Item.EventName : null,
+        }));
 
     private string DeviceText => string.Join(
         " → ", new[] { Item.DeviceModel, Item.DeviceAlias }.Where(text => text.Length > 0).DefaultIfEmpty(L["None"]));

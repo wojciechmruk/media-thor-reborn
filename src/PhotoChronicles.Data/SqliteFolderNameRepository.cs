@@ -13,6 +13,17 @@ public sealed class SqliteFolderNameRepository(Database database) : SqliteReposi
         return rows.ToDictionary();
     }
 
+    public async Task<IReadOnlyCollection<string>> GetKeptAsync(CancellationToken cancellationToken = default) =>
+        await QueryAsync("SELECT folder FROM kept_folders", reader => reader.Text("folder"), cancellationToken);
+
+    public Task SetKeptAsync(string folder, bool isKept, CancellationToken cancellationToken = default) =>
+        ExecuteAsync(
+            isKept
+                ? "INSERT INTO kept_folders (folder) VALUES ($folder) ON CONFLICT (folder) DO NOTHING"
+                : "DELETE FROM kept_folders WHERE folder = $folder",
+            cancellationToken,
+            ("$folder", folder));
+
     public Task SetAsync(string folder, string? name, CancellationToken cancellationToken = default) =>
         name is null
             ? ExecuteAsync("DELETE FROM folder_names WHERE folder = $folder", cancellationToken, ("$folder", folder))
