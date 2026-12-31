@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PhotoChronicles.Data\PhotoChronicles.Data.csproj" />
+    <ProjectReference Include="..\..\tools\PhotoChronicles.MediaThorImport\PhotoChronicles.MediaThorImport.csproj" />
     <ProjectReference Include="..\PhotoChronicles.TestMedia\PhotoChronicles.TestMedia.csproj" />
   </ItemGroup>
 
