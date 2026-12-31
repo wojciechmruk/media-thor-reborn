@@ -4,15 +4,23 @@ using PhotoChronicles.Core.Planning;
 
 namespace PhotoChronicles.UI.State;
 
-/// <summary>Dry-Run view state: files, active filter, search text and selected file.</summary>
+/// <summary>State of the file list: files, active filter, search text, grouping and selected file.</summary>
 public sealed class PlanState(IPlanRepository repository)
 {
     private IReadOnlyList<PlanItem> _items = [];
     private IReadOnlyList<PlanItem> _visible = [];
+    private readonly HashSet<DateOnly?> _collapsedDays = [];
 
     public IReadOnlyList<PlanItem> Items => _items;
 
     public IReadOnlyList<PlanItem> Visible => _visible;
+
+    /// <summary>Visible files, with headings of days when they are grouped.</summary>
+    public IReadOnlyList<PlanRow> Rows { get; private set; } = [];
+
+    public bool IsVisibleIncluded => _visible.Count > 0 && _visible.All(item => item.IncludedInPlan);
+
+    public bool IsGrouped { get; private set; }
 
     public PlanFilter Filter { get; private set; } = PlanFilter.All;
 
@@ -43,11 +51,23 @@ public sealed class PlanState(IPlanRepository repository)
 
     public void Select(long? id) => Update(() => SelectedId = id);
 
-    public async Task SetIncludedAsync(long id, bool included)
+    public void SetGrouped(bool isGrouped) => Update(() => IsGrouped = isGrouped);
+
+    /// <summary>Hides or shows files of the day under its heading.</summary>
+    public void ToggleGroup(DateOnly? day) => Update(() =>
     {
-        await repository.SetIncludedAsync(id, included);
+        if (!_collapsedDays.Remove(day))
+        {
+            _collapsedDays.Add(day);
+        }
+    });
+
+    public async Task SetIncludedAsync(IEnumerable<PlanItem> items, bool included)
+    {
+        var ids = items.Select(item => item.Id).ToHashSet();
+        await repository.SetIncludedAsync(ids, included);
         Update(() => _items = _items
-            .Select(item => item.Id == id ? item with { IncludedInPlan = included } : item)
+            .Select(item => ids.Contains(item.Id) ? item with { IncludedInPlan = included } : item)
             .ToList());
     }
 
@@ -57,6 +77,23 @@ public sealed class PlanState(IPlanRepository repository)
         _visible = PlanFilterRules.Apply(Filter, _items)
             .Where(item => item.FileName.Contains(Search, StringComparison.CurrentCultureIgnoreCase))
             .ToList();
+        Rows = CreateRows().ToList();
         Changed?.Invoke();
+    }
+
+    private IEnumerable<PlanRow> CreateRows()
+    {
+        if (!IsGrouped)
+        {
+            return _visible.Select(item => new PlanRow.File(item));
+        }
+
+        return PlanGroup.ByDay(_visible).SelectMany(group =>
+        {
+            var isExpanded = !_collapsedDays.Contains(group.Day);
+            return isExpanded
+                ? group.Items.Select(PlanRow (item) => new PlanRow.File(item)).Prepend(new PlanRow.Heading(group, isExpanded))
+                : [new PlanRow.Heading(group, isExpanded)];
+        });
     }
 }

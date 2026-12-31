@@ -2,7 +2,7 @@ using PhotoChronicles.Core.Metadata;
 
 namespace PhotoChronicles.Core.Models;
 
-/// <summary>A single file in the Dry-Run view.</summary>
+/// <summary>A single file of the plan.</summary>
 public sealed record PlanItem(
     long Id,
     string FileName,

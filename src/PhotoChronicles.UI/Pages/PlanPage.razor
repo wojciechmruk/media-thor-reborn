@@ -13,9 +13,7 @@
 
         <WarningBanner Visible="ShowWarning" Title="@WarningTitle" Detail="@WarningDetail" />
 
-        <PlanTable Items="Plan.Visible" SelectedId="Plan.SelectedId"
-                   OnSelect="id => Plan.Select(id)"
-                   OnToggle="args => Plan.SetIncludedAsync(args.Id, args.Included)" />
+        <PlanTable />
 
         <p class="footnote">
             @L["Plan_Footnote", Plan.Visible.Count, Plan.Items.Count]

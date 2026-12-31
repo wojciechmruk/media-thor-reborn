@@ -214,6 +214,7 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
     font-size: 13px; cursor: pointer;
 }
 .chip--active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.chip--toggle { margin-left: 12px; }
 .chip__count { opacity: 0.75; margin-left: 4px; }
 .search {
     margin-left: auto; display: flex; align-items: center; gap: 8px;
@@ -255,6 +256,11 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
 .plan-table th.col-check, .plan-table td.col-check { padding-left: 12px; }
 .plan-table th.col-status, .plan-table td.col-status { padding-right: 12px; }
 .plan-table .target { color: #b4bcca; }
+.row--group { background: #1d2129; }
+.group-toggle {
+    display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 6px 0;
+    background: transparent; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
 .row--selected { background: #1c2029; }
 .row--muted { opacity: 0.6; }
 .muted.small { margin-top: 2px; }

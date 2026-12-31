@@ -40,7 +40,9 @@ public static class Formatting
 
     public static string Day(DateOnly day) => day.ToString("dd.MM", CultureInfo.CurrentCulture);
 
-    public static string FullDay(DateTimeOffset value) => value.ToString("dd.MM.yyyy", CultureInfo.CurrentCulture);
+    public static string FullDay(DateTimeOffset value) => FullDay(DateOnly.FromDateTime(value.DateTime));
+
+    public static string FullDay(DateOnly day) => day.ToString("dd.MM.yyyy", CultureInfo.CurrentCulture);
 
     public static IEnumerable<string> WeekdaysFromMonday()
     {

@@ -101,7 +101,7 @@ public sealed class PlaceStateTests : IAsyncLifetime
         public Task SaveAsync(IReadOnlyCollection<PlanDecision> decisions, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
 
-        public Task SetIncludedAsync(long fileId, bool isIncluded, CancellationToken cancellationToken = default) =>
+        public Task SetIncludedAsync(IReadOnlyCollection<long> fileIds, bool isIncluded, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
 
         public Task SetPreferredAsync(long fileId, CancellationToken cancellationToken = default) => Task.CompletedTask;

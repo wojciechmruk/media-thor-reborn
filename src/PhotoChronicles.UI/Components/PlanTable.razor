@@ -1,8 +1,15 @@
+@inject PlanState Plan
+@implements IDisposable
+
 <div class="table-card table-card--scroll">
     <table class="plan-table">
         <thead>
             <tr>
-                <th class="col-check"></th>
+                <th class="col-check">
+                    <input type="checkbox" aria-label="@L["Plan_IncludeAll"]" title="@L["Plan_IncludeAll"]"
+                           checked="@Plan.IsVisibleIncluded" disabled="@(Plan.Visible.Count == 0)"
+                           @onchange="e => Plan.SetIncludedAsync(Plan.Visible, IsChecked(e))" />
+                </th>
                 <th class="col-thumb">@L["Plan_Preview"]</th>
                 <th>@L["Plan_FileDevice"]</th>
                 <th>@L["Plan_DateSource"]</th>
@@ -12,29 +19,51 @@
             </tr>
         </thead>
         <tbody>
-            <Virtualize Items="Rows" Context="item" ItemSize="RowHeight" SpacerElement="tr">
-                <tr @key="item.Id" class="@RowClass(item)">
-                    <td class="col-check">
-                        <input type="checkbox" aria-label="@L["Plan_Include"]" checked="@item.IncludedInPlan"
-                               @onchange="e => OnToggle.InvokeAsync((item.Id, Convert.ToBoolean(e.Value)))" />
-                    </td>
-                    <td class="col-thumb"><Thumbnail Item="item" /></td>
-                    <td>
-                        <button class="link-button mono" @onclick="() => OnSelect.InvokeAsync(item.Id)">@item.FileName</button>
-                        <div class="muted small">@item.DeviceAlias</div>
-                    </td>
-                    <td class="nowrap">
-                        @Formatting.DateAndTime(item.Date)
-                        <div class="muted small">@(item.DateSource is { } source ? L[$"DateSource_{source}"] : L["None"])</div>
-                    </td>
-                    <td class="nowrap">@item.EventName</td>
-                    <td class="mono small target" title="@item.TargetPath">@(string.IsNullOrEmpty(item.TargetPath) ? L["Plan_Skipped"] : item.TargetPath)</td>
-                    <td class="col-status"><StatusBadge Status="item.Status" /></td>
-                </tr>
+            <Virtualize Items="Rows" Context="row" ItemSize="RowHeight" SpacerElement="tr">
+                @switch (row)
+                {
+                    case PlanRow.Heading { Group: var group } heading:
+                        <tr @key="@($"day-{group.Day}")" class="row--group">
+                            <td class="col-check">
+                                <input type="checkbox" aria-label="@L["Plan_IncludeGroup"]" title="@L["Plan_IncludeGroup"]"
+                                       checked="@group.IsIncluded"
+                                       @onchange="e => Plan.SetIncludedAsync(group.Items, IsChecked(e))" />
+                            </td>
+                            <td colspan="6">
+                                <button class="group-toggle" aria-expanded="@(heading.IsExpanded ? "true" : "false")" @onclick="() => Plan.ToggleGroup(group.Day)">
+                                    <span aria-hidden="true">@(heading.IsExpanded ? "▾" : "▸")</span>
+                                    <b>@(group.Day is { } day ? Formatting.FullDay(day) : L["Plan_NoDate"])</b>
+                                    <span>@string.Join(", ", group.Names)</span>
+                                    <span class="muted small">@L["Plan_GroupInfo", group.Items.Count, Formatting.Size(group.SizeBytes), group.IncludedCount]</span>
+                                </button>
+                            </td>
+                        </tr>
+                        break;
+                    case PlanRow.File { Item: var item }:
+                        <tr @key="item.Id" class="@RowClass(item)">
+                            <td class="col-check">
+                                <input type="checkbox" aria-label="@L["Plan_Include"]" checked="@item.IncludedInPlan"
+                                       @onchange="e => Plan.SetIncludedAsync([item], IsChecked(e))" />
+                            </td>
+                            <td class="col-thumb"><Thumbnail Item="item" /></td>
+                            <td>
+                                <button class="link-button mono" @onclick="() => Plan.Select(item.Id)">@item.FileName</button>
+                                <div class="muted small">@item.DeviceAlias</div>
+                            </td>
+                            <td class="nowrap">
+                                @Formatting.DateAndTime(item.Date)
+                                <div class="muted small">@(item.DateSource is { } source ? L[$"DateSource_{source}"] : L["None"])</div>
+                            </td>
+                            <td class="nowrap">@item.EventName</td>
+                            <td class="mono small target" title="@item.TargetPath">@(string.IsNullOrEmpty(item.TargetPath) ? L["Plan_Skipped"] : item.TargetPath)</td>
+                            <td class="col-status"><StatusBadge Status="item.Status" /></td>
+                        </tr>
+                        break;
+                }
             </Virtualize>
         </tbody>
     </table>
-    @if (Items.Count == 0)
+    @if (Plan.Visible.Count == 0)
     {
         <p class="empty-state">@L["Plan_Empty"]</p>
     }
@@ -44,24 +73,20 @@
     // Only visible rows are rendered, so the height must match .plan-table tbody tr in app.css.
     private const float RowHeight = 58;
 
-    private ICollection<PlanItem> Rows => Items as ICollection<PlanItem> ?? Items.ToList();
+    private ICollection<PlanRow> Rows => Plan.Rows as ICollection<PlanRow> ?? Plan.Rows.ToList();
 
-    [Parameter, EditorRequired]
-    public IReadOnlyList<PlanItem> Items { get; set; } = [];
+    protected override void OnInitialized() => Plan.Changed += Refresh;
 
-    [Parameter]
-    public long? SelectedId { get; set; }
+    public void Dispose() => Plan.Changed -= Refresh;
 
-    [Parameter]
-    public EventCallback<long> OnSelect { get; set; }
+    private void Refresh() => InvokeAsync(StateHasChanged);
 
-    [Parameter]
-    public EventCallback<(long Id, bool Included)> OnToggle { get; set; }
+    private static bool IsChecked(ChangeEventArgs args) => Convert.ToBoolean(args.Value);
 
     private string RowClass(PlanItem item)
     {
         var classes = new List<string>();
-        if (item.Id == SelectedId)
+        if (item.Id == Plan.SelectedId)
         {
             classes.Add("row--selected");
         }

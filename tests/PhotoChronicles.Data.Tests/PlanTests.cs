@@ -173,7 +173,7 @@ public sealed class PlanTests : DatabaseTest
         TestMediaWriter.Write(_source, TestMediaCatalog.All[0]);
         await ScanAndPlanAsync();
 
-        await Plan.SetIncludedAsync((await Plan.GetPlanAsync(_source)).Single().Id, false);
+        await Plan.SetIncludedAsync([(await Plan.GetPlanAsync(_source)).Single().Id], false);
         await ScanAndPlanAsync();
 
         Assert.False((await Plan.GetPlanAsync(_source)).Single().IncludedInPlan);

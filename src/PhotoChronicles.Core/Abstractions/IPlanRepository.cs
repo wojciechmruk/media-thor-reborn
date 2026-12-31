@@ -17,7 +17,7 @@ public interface IPlanRepository
 
     Task SaveAsync(IReadOnlyCollection<PlanDecision> decisions, CancellationToken cancellationToken = default);
 
-    Task SetIncludedAsync(long fileId, bool isIncluded, CancellationToken cancellationToken = default);
+    Task SetIncludedAsync(IReadOnlyCollection<long> fileIds, bool isIncluded, CancellationToken cancellationToken = default);
 
     /// <summary>Makes this file the one kept among identical files.</summary>
     Task SetPreferredAsync(long fileId, CancellationToken cancellationToken = default);

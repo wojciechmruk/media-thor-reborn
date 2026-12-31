@@ -66,7 +66,7 @@
   <data name="FileCount" xml:space="preserve"><value>{0} plików</value></data>
   <data name="Nav_Calendar" xml:space="preserve"><value>Kalendarz</value></data>
   <data name="Nav_Devices" xml:space="preserve"><value>Urządzenia</value></data>
-  <data name="Nav_Plan" xml:space="preserve"><value>Lista (Dry-Run)</value></data>
+  <data name="Nav_Plan" xml:space="preserve"><value>Lista</value></data>
   <data name="Nav_Views" xml:space="preserve"><value>Widoki</value></data>
   <data name="None" xml:space="preserve"><value>brak</value></data>
   <data name="Folder_Browse" xml:space="preserve"><value>Przeglądaj…</value></data>
@@ -179,6 +179,11 @@
   <data name="Plan_Event" xml:space="preserve"><value>Wydarzenie</value></data>
   <data name="Plan_FileDevice" xml:space="preserve"><value>Plik · urządzenie</value></data>
   <data name="Plan_Footnote" xml:space="preserve"><value>Pokazano {0} z {1}</value></data>
+  <data name="Plan_GroupByDay" xml:space="preserve"><value>Grupuj po dacie</value></data>
+  <data name="Plan_GroupInfo" xml:space="preserve"><value>plików: {0} ({1}), zaznaczone: {2}</value></data>
+  <data name="Plan_IncludeAll" xml:space="preserve"><value>Zaznacz lub odznacz wszystkie widoczne</value></data>
+  <data name="Plan_IncludeGroup" xml:space="preserve"><value>Zaznacz lub odznacz cały dzień</value></data>
+  <data name="Plan_NoDate" xml:space="preserve"><value>Bez daty</value></data>
   <data name="Plan_Include" xml:space="preserve"><value>Uwzględnij w planie</value></data>
   <data name="Plan_Preview" xml:space="preserve"><value>Podgląd</value></data>
   <data name="Plan_Skipped" xml:space="preserve"><value>— pominięty —</value></data>

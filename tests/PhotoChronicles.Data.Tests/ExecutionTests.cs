@@ -77,7 +77,7 @@ public sealed class ExecutionTests : DatabaseTest
     {
         Add("IMG_20250728_091643.jpg", "photo");
         await ScanAndPlanAsync();
-        await Plan.SetIncludedAsync((await Plan.GetPlanAsync(_source)).Single().Id, false);
+        await Plan.SetIncludedAsync([(await Plan.GetPlanAsync(_source)).Single().Id], false);
 
         await Executor.ExecuteAsync(_source, Target, ExecutionMode.Move);
 

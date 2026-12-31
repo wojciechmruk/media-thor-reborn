@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using PhotoChronicles.Core.Abstractions;
 using PhotoChronicles.Core.Calendar;
@@ -109,12 +110,12 @@ public sealed class SqlitePlanRepository(Database database) : SqliteRepository(d
             },
             cancellationToken);
 
-    public Task SetIncludedAsync(long fileId, bool isIncluded, CancellationToken cancellationToken = default) =>
+    public Task SetIncludedAsync(IReadOnlyCollection<long> fileIds, bool isIncluded, CancellationToken cancellationToken = default) =>
         ExecuteAsync(
-            "UPDATE files SET is_included = $included WHERE id = $id",
+            "UPDATE files SET is_included = $included WHERE id IN (SELECT value FROM json_each($ids))",
             cancellationToken,
             ("$included", isIncluded ? 1 : 0),
-            ("$id", fileId));
+            ("$ids", JsonSerializer.Serialize(fileIds)));
 
     public Task SetPreferredAsync(long fileId, CancellationToken cancellationToken = default) =>
         ExecuteAsync(
