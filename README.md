@@ -1,4 +1,6 @@
-# PhotoChronicles
+# MediaThor Reborn
+
+Projekty i folder z danymi zachowały pierwotną nazwę PhotoChronicles.
 
 Lokalna aplikacja desktopowa do automatycznego sortowania, nazywania i weryfikacji rodzinnych archiwów zdjęć i filmów.
 

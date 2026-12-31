@@ -3,6 +3,9 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>WinExe</OutputType>
+    <!-- Name of the program seen by the user. Projects and the data folder keep the original name. -->
+    <AssemblyName>MediaThor</AssemblyName>
+    <Product>MediaThor Reborn</Product>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <RootNamespace>PhotoChronicles.Desktop</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -28,6 +31,7 @@
 
   <ItemGroup>
     <Content Update="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="icon.ico;icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

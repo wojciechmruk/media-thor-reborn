@@ -1,32 +1,36 @@
 #!/usr/bin/env bash
 # Builds the self-contained app and adds it to the application menu of the current user.
-# Remove with: rm -r ~/.local/opt/photo-chronicles ~/.local/share/applications/photo-chronicles.desktop
+# Remove with: rm -r ~/.local/opt/mediathor ~/.local/share/applications/mediathor.desktop
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-app="$HOME/.local/opt/photo-chronicles"
+app="$HOME/.local/opt/mediathor"
 menu="$HOME/.local/share/applications"
 
 build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
 dotnet publish "$repo/src/PhotoChronicles.Desktop" -c Release -r linux-x64 --self-contained -o "$build/app"
-cp "$repo/src/PhotoChronicles.Desktop/icon.svg" "$build/app/"
+cp "$repo/src/PhotoChronicles.Desktop/icon.png" "$build/app/"
 
 # The database and thumbnails live in ~/.local/share/PhotoChronicles and are not touched here.
 mkdir -p "$(dirname "$app")" "$menu"
 rm -rf "$app"
 mv "$build/app" "$app"
 
-cat > "$menu/photo-chronicles.desktop" <<EOF
+cat > "$menu/mediathor.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=PhotoChronicles
+Name=MediaThor Reborn
 Comment=Porządkowanie zdjęć i filmów
-Exec="$app/PhotoChronicles.Desktop"
-Icon=$app/icon.svg
+Exec="$app/MediaThor"
+Icon=$app/icon.png
 Terminal=false
 Categories=Graphics;Photography;
-StartupWMClass=PhotoChronicles.Desktop
+StartupWMClass=MediaThor
 EOF
 
-echo "Installed: $app/PhotoChronicles.Desktop"
+# The program had another name before.
+rm -rf "$HOME/.local/opt/photo-chronicles"
+rm -f "$menu/photo-chronicles.desktop"
+
+echo "Installed: $app/MediaThor"

@@ -1,4 +1,6 @@
-# PhotoChronicles
+# MediaThor Reborn
+
+Program nazywa się MediaThor Reborn. Projekty, przestrzenie nazw, zmienne środowiskowe i folder z danymi zostają przy nazwie PhotoChronicles.
 
 Lokalna aplikacja .NET 10 do porządkowania rodzinnych zdjęć i filmów. Ustalenia i kolejność prac: `docs/ROADMAP.md`.
 
@@ -19,7 +21,7 @@ Lokalna aplikacja .NET 10 do porządkowania rodzinnych zdjęć i filmów. Ustale
 - Interfejs po angielsku: zmienna `PHOTOCHRONICLES_LANGUAGE=en` przed poleceniem.
 - Właściwa aplikacja (okno, nie przeglądarka): `dotnet run --project src/PhotoChronicles.Desktop`. Na starszym Linuksie projekt sam wybiera Photino 3.2, na nowszym i na Windows 4.0 (`-p:PhotinoGeneration=3` lub `4`).
 - Instalacja programu z ikoną w menu (Linux): `./scripts/install-linux.sh`. Po zmianach w kodzie uruchom ponownie, bo zainstalowana kopia sama się nie odświeża.
-- Wersja portable dla Linuksa (jeden plik, bez instalacji): `./scripts/package-linux.sh`, wynik `artifacts/PhotoChronicles`.
+- Wersja portable dla Linuksa (jeden plik, bez instalacji): `./scripts/package-linux.sh`, wynik `artifacts/MediaThor`.
 - Paczka dla Windows: `./scripts/package-windows.sh`, wynik w `artifacts/`.
 - Preview (przeglądarka) służy tylko do pracy nad kodem. Użytkownikowi podawaj Desktop.
 

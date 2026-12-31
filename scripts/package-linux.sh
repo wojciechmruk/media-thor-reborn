@@ -18,6 +18,6 @@ dotnet publish "$project" -c Release -r linux-x64 --self-contained \
 
 mkdir -p "$output"
 # Move instead of overwriting, because the previous version may be running.
-install -m 755 "$build/PhotoChronicles.Desktop" "$output/PhotoChronicles.new"
-mv -f "$output/PhotoChronicles.new" "$output/PhotoChronicles"
-echo "Ready: $output/PhotoChronicles"
+install -m 755 "$build/MediaThor" "$output/MediaThor.new"
+mv -f "$output/MediaThor.new" "$output/MediaThor"
+echo "Ready: $output/MediaThor"

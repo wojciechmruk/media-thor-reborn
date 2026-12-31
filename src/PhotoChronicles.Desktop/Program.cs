@@ -42,7 +42,8 @@ internal static class Program
 
         app.MainWindow
             .SetLogVerbosity(0)
-            .SetTitle("PhotoChronicles")
+            .SetTitle("MediaThor Reborn")
+            .SetIconFile(Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "icon.ico" : "icon.png"))
             .SetSize(1440, 900)
             .SetUseOsDefaultSize(false)
             .Center();

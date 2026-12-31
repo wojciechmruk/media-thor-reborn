@@ -3,12 +3,18 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PhotoChronicles</title>
+    <title>MediaThor Reborn</title>
     <base href="/" />
     <link rel="stylesheet" href="_content/PhotoChronicles.UI/css/app.css" />
+    <link rel="stylesheet" href="splash.css" />
 </head>
 <body>
-    <div id="app">Ładowanie…</div>
+    <div id="app"></div>
+    <div id="splash" class="splash" role="status" aria-label="MediaThor Reborn">
+        <img src="splash.jpg" alt="" />
+        <div class="splash__bar"></div>
+    </div>
+    <script src="splash.js"></script>
     <script src="_framework/blazor.webview.js"></script>
 </body>
 </html>

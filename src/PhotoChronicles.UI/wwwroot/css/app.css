@@ -1,4 +1,4 @@
-/* PhotoChronicles — styles based on the docs/design mockup (dark theme). */
+/* MediaThor Reborn — styles based on the docs/design mockup (dark theme). */
 
 :root {
     --bg: #0f1115;
@@ -67,12 +67,10 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
 .top-bar__counters { margin-left: auto; }
 
 .brand { display: flex; align-items: center; gap: 10px; margin-right: 8px; }
-.brand__mark {
-    width: 32px; height: 32px; border-radius: var(--radius);
-    background: var(--accent); color: var(--bg);
-    display: flex; align-items: center; justify-content: center;
-}
+.brand__mark { display: block; }
+.brand__text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand__name { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+.brand__subtitle { font-size: 10px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: #e0a84a; }
 
 /* Path fields */
 .path-field {
