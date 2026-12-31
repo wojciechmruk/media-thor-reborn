@@ -20,4 +20,11 @@ mkdir -p "$output"
 # Move instead of overwriting, because the previous version may be running.
 install -m 755 "$build/MediaThor" "$output/MediaThor.new"
 mv -f "$output/MediaThor.new" "$output/MediaThor"
+
+# A Linux program cannot carry an icon inside, so the file manager of this computer is told which one to show.
+if command -v gio > /dev/null; then
+    gio set "$output/MediaThor" metadata::custom-icon "file://$project/icon.png" \
+        || echo "The file icon could not be set. The app itself is fine."
+fi
+
 echo "Ready: $output/MediaThor"
