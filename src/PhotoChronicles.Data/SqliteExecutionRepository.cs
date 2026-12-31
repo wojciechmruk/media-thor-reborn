@@ -21,7 +21,7 @@ public sealed class SqliteExecutionRepository(Database database) : SqliteReposit
     {
         var items = await QueryAsync(
             """
-            SELECT id, path, sha256, size_bytes, target_path, plan_status, is_included, companion_of_id
+            SELECT id, path, sha256, size_bytes, last_write_utc_ticks, target_path, plan_status, is_included, companion_of_id
             FROM files
             WHERE state = 'present' AND sha256 IS NOT NULL AND plan_status IS NOT NULL
             ORDER BY path
@@ -31,6 +31,7 @@ public sealed class SqliteExecutionRepository(Database database) : SqliteReposit
                 reader.Text("path"),
                 reader.Text("sha256"),
                 reader.Integer("size_bytes"),
+                reader.Integer("last_write_utc_ticks"),
                 reader.TextOrNull("target_path"),
                 EnumText.Status.ToValue(reader.Text("plan_status")),
                 reader.Integer("is_included") == 1,
@@ -65,9 +66,9 @@ public sealed class SqliteExecutionRepository(Database database) : SqliteReposit
     public async Task<SessionInfo?> GetLastSessionAsync(CancellationToken cancellationToken = default) =>
         (await QueryAsync(
             """
-            SELECT s.id, s.mode, s.status, s.started_at, s.target_root,
+            SELECT s.id, s.mode, s.status, s.started_at, s.source_root, s.target_root,
                    (SELECT count(*) FROM action_log a
-                    WHERE a.session_id = s.id AND a.action = 'copy' AND a.status = 'done') AS copied
+                    WHERE a.session_id = s.id AND a.action IN ('copy', 'move') AND a.status = 'done') AS sorted
             FROM execute_sessions s
             WHERE s.status <> 'undone' AND EXISTS (SELECT 1 FROM action_log a WHERE a.session_id = s.id)
             ORDER BY s.id DESC
@@ -80,8 +81,9 @@ public sealed class SqliteExecutionRepository(Database database) : SqliteReposit
                 DateTime.Parse(
                     reader.Text("started_at"), CultureInfo.InvariantCulture,
                     DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal),
+                reader.Text("source_root"),
                 reader.Text("target_root"),
-                (int)reader.Integer("copied")),
+                (int)reader.Integer("sorted")),
             cancellationToken)).SingleOrDefault();
 
     public async Task<FileAction> BeginActionAsync(
@@ -108,13 +110,13 @@ public sealed class SqliteExecutionRepository(Database database) : SqliteReposit
             {
                 await transaction.ExecuteAsync(CloseAction, ("$status", "done"), ("$error", null), ("$id", action.Id));
                 await transaction.ExecuteAsync(FreePath, ("$path", action.To));
-                if (action.Kind == FileActionKind.SetAside)
+                if (action.Kind == FileActionKind.Copy)
                 {
-                    await SetPathAsync(transaction, action.FileId, action.To);
+                    await AddCopyAsync(transaction, action);
                 }
                 else
                 {
-                    await AddCopyAsync(transaction, action);
+                    await SetPathAsync(transaction, action.FileId, action.To);
                 }
             },
             cancellationToken);
@@ -146,18 +148,18 @@ public sealed class SqliteExecutionRepository(Database database) : SqliteReposit
             async transaction =>
             {
                 await transaction.ExecuteAsync(CloseAction, ("$status", "undone"), ("$error", null), ("$id", action.Id));
-                if (action.Kind == FileActionKind.SetAside)
-                {
-                    await transaction.ExecuteAsync(
-                        FreePath + " AND id <> $id", ("$path", action.From), ("$id", action.FileId));
-                    await SetPathAsync(transaction, action.FileId, action.From);
-                }
-                else
+                if (action.Kind == FileActionKind.Copy)
                 {
                     await transaction.ExecuteAsync(
                         "DELETE FROM files WHERE path = $path AND sha256 = $sha256",
                         ("$path", action.To),
                         ("$sha256", action.Sha256));
+                }
+                else
+                {
+                    await transaction.ExecuteAsync(
+                        FreePath + " AND id <> $id", ("$path", action.From), ("$id", action.FileId));
+                    await SetPathAsync(transaction, action.FileId, action.From);
                 }
             },
             cancellationToken);

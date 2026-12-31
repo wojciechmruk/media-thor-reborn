@@ -108,21 +108,22 @@
   <data name="Calendar_Proposed" xml:space="preserve"><value>Nowe propozycje: {0}. Otwórz i zapisz, aby zatwierdzić.</value></data>
   <data name="Details_Copies" xml:space="preserve"><value>Identyczne pliki: {0}</value></data>
   <data name="Execution_Title" xml:space="preserve"><value>Wykonanie planu</value></data>
-  <data name="Execution_Summary" xml:space="preserve"><value>Do skopiowania: {0} ({1}), identyczne: {2}</value></data>
+  <data name="Execution_Summary" xml:space="preserve"><value>Do ułożenia: {0} ({1}), identyczne: {2}</value></data>
   <data name="Execution_Target" xml:space="preserve"><value>Uporządkowane trafią do:</value></data>
-  <data name="Execution_Originals" xml:space="preserve"><value>Oryginały zostaną odłożone do:</value></data>
+  <data name="Execution_Duplicates" xml:space="preserve"><value>Duplikaty zostaną odłożone do:</value></data>
+  <data name="Execution_ExtraSpace" xml:space="preserve"><value>Potrzebne dodatkowe miejsce: {0}</value></data>
   <data name="Execution_Start" xml:space="preserve"><value>Wykonaj…</value></data>
   <data name="Execution_Confirm" xml:space="preserve"><value>Tak, wykonaj</value></data>
   <data name="Execution_Back" xml:space="preserve"><value>Wróć</value></data>
   <data name="Execution_Working" xml:space="preserve"><value>Pracuję…</value></data>
   <data name="Execution_Progress" xml:space="preserve"><value>{0} z {1} plików, {2} z {3}</value></data>
-  <data name="Execution_Done" xml:space="preserve"><value>Gotowe. Skopiowane: {0}, odłożone oryginały: {1}, błędy: {2}</value></data>
-  <data name="Execution_Cancelled" xml:space="preserve"><value>Przerwano. Skopiowane: {0}, odłożone oryginały: {1}, błędy: {2}</value></data>
+  <data name="Execution_Done" xml:space="preserve"><value>Gotowe. Ułożone: {0}, odłożone duplikaty: {1}, błędy: {2}</value></data>
+  <data name="Execution_Cancelled" xml:space="preserve"><value>Przerwano. Ułożone: {0}, odłożone duplikaty: {1}, błędy: {2}</value></data>
   <data name="Execution_Failed" xml:space="preserve"><value>Nie udało się: {0}</value></data>
-  <data name="Execution_Undone" xml:space="preserve"><value>Cofnięto. Oryginały na miejscu: {0}, usunięte kopie: {1}, błędy: {2}</value></data>
-  <data name="OperationMode_SetAside" xml:space="preserve"><value>Przenieś</value></data>
-  <data name="OperationMode_CopyHelp" xml:space="preserve"><value>Uporządkowane kopie trafią do nowego folderu. Oryginały zostają tam, gdzie są.</value></data>
-  <data name="OperationMode_SetAsideHelp" xml:space="preserve"><value>Uporządkowane pliki trafią do nowego folderu, a oryginały do folderu _Originals jako kopia zapasowa. Nic nie jest kasowane.</value></data>
+  <data name="Execution_Undone" xml:space="preserve"><value>Cofnięto. Pliki z powrotem na miejscu: {0}, usunięte kopie: {1}, błędy: {2}</value></data>
+  <data name="OperationMode_Move" xml:space="preserve"><value>Przenieś</value></data>
+  <data name="OperationMode_CopyHelp" xml:space="preserve"><value>Kopie trafią do nowego folderu, a oryginały zostają na miejscu. Potrzeba drugie tyle miejsca na dysku.</value></data>
+  <data name="OperationMode_MoveHelp" xml:space="preserve"><value>Pliki zostaną przeniesione do nowego folderu, a duplikaty do _Duplicates. Nie zajmuje dodatkowego miejsca i da się cofnąć.</value></data>
   <data name="Session_Info" xml:space="preserve"><value>{0}, plików: {1}</value></data>
   <data name="Undo_Confirm" xml:space="preserve"><value>Na pewno cofnąć?</value></data>
   <data name="Details_KeepThis" xml:space="preserve"><value>Zostaw tę wersję</value></data>

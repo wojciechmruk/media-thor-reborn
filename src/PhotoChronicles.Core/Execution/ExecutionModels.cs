@@ -7,8 +7,8 @@ public enum ExecutionMode
     /// <summary>Originals stay where they are.</summary>
     Copy,
 
-    /// <summary>After a verified copy the original is moved to the originals folder. Nothing is ever deleted.</summary>
-    SetAside,
+    /// <summary>Files go to the target and duplicates to the duplicates folder. No additional space is needed on one disk.</summary>
+    Move,
 }
 
 public enum SessionStatus
@@ -24,6 +24,9 @@ public enum SessionStatus
 public enum FileActionKind
 {
     Copy,
+    Move,
+
+    /// <summary>A duplicate moved to the duplicates folder.</summary>
     SetAside,
 }
 
@@ -33,12 +36,13 @@ public sealed record ExecutionItem(
     string Path,
     string Sha256,
     long SizeBytes,
+    long LastWriteUtcTicks,
     string? TargetPath,
     PlanStatus Status,
     bool IsIncluded,
     long? CompanionOfId);
 
-/// <summary>One entry of the action log: a file created at To from the content at From.</summary>
+/// <summary>One entry of the action log: a file copied or moved from From to To.</summary>
 public sealed record FileAction(long Id, long FileId, FileActionKind Kind, string From, string To, string Sha256);
 
 public sealed record SessionInfo(
@@ -46,8 +50,9 @@ public sealed record SessionInfo(
     ExecutionMode Mode,
     SessionStatus Status,
     DateTime StartedAtUtc,
+    string SourceRoot,
     string TargetRoot,
-    int CopiedFiles)
+    int SortedFiles)
 {
     public bool CanUndo => Status is not SessionStatus.Undone;
 }
@@ -57,9 +62,10 @@ public sealed record ExecutionProgress(int TotalFiles, int DoneFiles, long Total
 public sealed record FileFailure(string Path, string Error);
 
 public sealed record ExecutionResult(
-    int CopiedFiles,
+    int SortedFiles,
     int SetAsideFiles,
     bool IsCancelled,
     IReadOnlyList<FileFailure> Failures);
 
+/// <summary>RestoredFiles were moved back; RemovedCopies had their originals in place.</summary>
 public sealed record UndoResult(int RestoredFiles, int RemovedCopies, IReadOnlyList<FileFailure> Failures);

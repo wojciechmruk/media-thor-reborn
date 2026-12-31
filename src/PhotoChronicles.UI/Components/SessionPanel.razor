@@ -6,7 +6,7 @@
     @L["Session_Last"]<br />
     <span class="nav-session__value">
         @(Execution.LastSession is { } session
-            ? L["Session_Info", session.StartedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm", CultureInfo.CurrentCulture), session.CopiedFiles]
+            ? L["Session_Info", session.StartedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm", CultureInfo.CurrentCulture), session.SortedFiles]
             : L["Session_None"])
     </span>
     <button class="button button--ghost button--small" disabled="@(!Execution.CanUndo)" @onclick="UndoAsync">

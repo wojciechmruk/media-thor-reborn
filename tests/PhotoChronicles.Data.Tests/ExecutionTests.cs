@@ -33,18 +33,17 @@ public sealed class ExecutionTests : DatabaseTest
     private IExecutionRepository Log => _services.GetRequiredService<IExecutionRepository>();
 
     [Fact]
-    public async Task Execute_SetAside_SortsCopiesAndKeepsAllOriginals()
+    public async Task Execute_Move_MovesPhotoAndPutsDuplicateAside()
     {
         AddPhotoWithDuplicate();
         await ScanAndPlanAsync();
 
-        var result = await Executor.ExecuteAsync(_source, Target, ExecutionMode.SetAside);
+        var result = await Executor.ExecuteAsync(_source, Target, ExecutionMode.Move);
 
         Assert.Empty(result.Failures);
-        Assert.Equal((1, 2), (result.CopiedFiles, result.SetAsideFiles));
-        Assert.Equal(
-            ["_Originals/copies/IMG_20250728_091643 (1).jpg", "_Originals/telefon/IMG_20250728_091643.jpg", SortedPhoto],
-            Files());
+        Assert.Equal((1, 1), (result.SortedFiles, result.SetAsideFiles));
+        Assert.Equal(["_Duplicates/copies/IMG_20250728_091643 (1).jpg", SortedPhoto], Files());
+        Assert.False(Directory.Exists(Path.Combine(_source, "telefon")));
         Assert.Equal("photo", Read(SortedPhoto));
     }
 
@@ -69,7 +68,7 @@ public sealed class ExecutionTests : DatabaseTest
 
         var result = await Executor.ExecuteAsync(_source, Target, ExecutionMode.Copy);
 
-        Assert.Equal(0, result.CopiedFiles);
+        Assert.Equal(0, result.SortedFiles);
         Assert.Equal(3, Files().Count);
     }
 
@@ -80,7 +79,7 @@ public sealed class ExecutionTests : DatabaseTest
         await ScanAndPlanAsync();
         await Plan.SetIncludedAsync((await Plan.GetPlanAsync(_source)).Single().Id, false);
 
-        await Executor.ExecuteAsync(_source, Target, ExecutionMode.SetAside);
+        await Executor.ExecuteAsync(_source, Target, ExecutionMode.Move);
 
         Assert.Equal(["IMG_20250728_091643.jpg"], Files());
     }
@@ -93,22 +92,20 @@ public sealed class ExecutionTests : DatabaseTest
         await ScanAndPlanAsync();
         Add("IMG_20250728_091643.jpg", "edited");
 
-        var result = await Executor.ExecuteAsync(_source, Target, ExecutionMode.SetAside);
+        var result = await Executor.ExecuteAsync(_source, Target, ExecutionMode.Move);
 
-        Assert.Equal((1, 1, 1), (result.CopiedFiles, result.SetAsideFiles, result.Failures.Count));
-        Assert.Equal(
-            ["IMG_20250728_091643.jpg", "_Originals/IMG_20250729_091643.jpg", "_Sorted/2025/07/2025-07-29/IMG_20250729_091643.jpg"],
-            Files());
+        Assert.Equal((1, 0, 1), (result.SortedFiles, result.SetAsideFiles, result.Failures.Count));
+        Assert.Equal(["IMG_20250728_091643.jpg", "_Sorted/2025/07/2025-07-29/IMG_20250729_091643.jpg"], Files());
     }
 
     [Fact]
-    public async Task Execute_FailedCopy_LeavesItsDuplicateInPlace()
+    public async Task Execute_FailedMove_LeavesItsDuplicateInPlace()
     {
         AddPhotoWithDuplicate();
         await ScanAndPlanAsync();
         Add(SortedPhoto, "somebody else's file");
 
-        var result = await Executor.ExecuteAsync(_source, Target, ExecutionMode.SetAside);
+        var result = await Executor.ExecuteAsync(_source, Target, ExecutionMode.Move);
 
         Assert.Single(result.Failures);
         Assert.Equal([SortedPhoto, "copies/IMG_20250728_091643 (1).jpg", "telefon/IMG_20250728_091643.jpg"], Files());
@@ -124,9 +121,9 @@ public sealed class ExecutionTests : DatabaseTest
         using var cancellation = new CancellationTokenSource();
         var progress = new CancelAfterFirst(cancellation);
 
-        var result = await Executor.ExecuteAsync(_source, Target, ExecutionMode.SetAside, progress, cancellation.Token);
+        var result = await Executor.ExecuteAsync(_source, Target, ExecutionMode.Move, progress, cancellation.Token);
 
-        Assert.Equal((true, 1), (result.IsCancelled, result.CopiedFiles));
+        Assert.Equal((true, 1), (result.IsCancelled, result.SortedFiles));
         await Executor.UndoAsync((await Log.GetLastSessionAsync())!);
         Assert.Equal(["IMG_20250728_091643.jpg", "IMG_20250729_091643.jpg"], Files());
     }
@@ -137,12 +134,13 @@ public sealed class ExecutionTests : DatabaseTest
         AddPhotoWithDuplicate();
         await ScanAndPlanAsync();
         var before = await Plan.GetPlanAsync(_source);
-        await Executor.ExecuteAsync(_source, Target, ExecutionMode.SetAside);
+        await Executor.ExecuteAsync(_source, Target, ExecutionMode.Move);
 
         var result = await Executor.UndoAsync((await Log.GetLastSessionAsync())!);
         await ScanAndPlanAsync();
 
-        Assert.Equal((2, 1, 0), (result.RestoredFiles, result.RemovedCopies, result.Failures.Count));
+        Assert.Equal((2, 0, 0), (result.RestoredFiles, result.RemovedCopies, result.Failures.Count));
+        Assert.False(Directory.Exists(Path.Combine(_source, WorkFolders.DuplicatesName)) || Directory.Exists(Target));
         Assert.Equal(["copies/IMG_20250728_091643 (1).jpg", "telefon/IMG_20250728_091643.jpg"], Files());
         Assert.Equal(before.Select(Summary), (await Plan.GetPlanAsync(_source)).Select(Summary));
         Assert.Null(await Log.GetLastSessionAsync());
@@ -155,7 +153,7 @@ public sealed class ExecutionTests : DatabaseTest
     {
         Add("IMG_20250728_091643.jpg", "photo");
         await ScanAndPlanAsync();
-        await Executor.ExecuteAsync(_source, Target, ExecutionMode.SetAside);
+        await Executor.ExecuteAsync(_source, Target, ExecutionMode.Copy);
         Add(SortedPhoto, "edited");
 
         var result = await Executor.UndoAsync((await Log.GetLastSessionAsync())!);
@@ -170,8 +168,8 @@ public sealed class ExecutionTests : DatabaseTest
     {
         Add("IMG_20250728_091643.jpg", "photo");
         await ScanAndPlanAsync();
-        await Executor.ExecuteAsync(_source, Target, ExecutionMode.SetAside);
-        File.Delete(Path.Combine(_source, "_Originals", "IMG_20250728_091643.jpg"));
+        await Executor.ExecuteAsync(_source, Target, ExecutionMode.Copy);
+        File.Delete(Path.Combine(_source, "IMG_20250728_091643.jpg"));
 
         await Executor.UndoAsync((await Log.GetLastSessionAsync())!);
 
@@ -184,14 +182,59 @@ public sealed class ExecutionTests : DatabaseTest
         Add("IMG_20250728_091643.jpg", "photo");
         await ScanAndPlanAsync();
         var item = (await Log.GetItemsAsync(_source)).Single();
-        var session = await Log.StartSessionAsync(ExecutionMode.SetAside, _source, Target, 1);
-        await Log.BeginActionAsync(session, FileActionKind.Copy, item, Path.Combine(_source, SortedPhoto));
-        await Log.BeginActionAsync(session, FileActionKind.SetAside, item, Path.Combine(_source, "_Originals", "a.jpg"));
+        var session = await Log.StartSessionAsync(ExecutionMode.Move, _source, Target, 1);
+        await Log.BeginActionAsync(session, FileActionKind.Move, item, Path.Combine(_source, SortedPhoto));
+        await Log.BeginActionAsync(session, FileActionKind.SetAside, item, Path.Combine(_source, "_Duplicates", "a.jpg"));
 
         var result = await Executor.UndoAsync((await Log.GetLastSessionAsync())!);
 
         Assert.Equal((0, 0, 0), (result.RestoredFiles, result.RemovedCopies, result.Failures.Count));
         Assert.Equal(["IMG_20250728_091643.jpg"], Files());
+    }
+
+    [Fact]
+    public async Task Undo_InterruptedBetweenDisks_RemovesCopyAndKeepsOriginal()
+    {
+        Add("IMG_20250728_091643.jpg", "photo");
+        await ScanAndPlanAsync();
+        var item = (await Log.GetItemsAsync(_source)).Single();
+        var session = await Log.StartSessionAsync(ExecutionMode.Move, _source, Target, 1);
+        await Log.BeginActionAsync(session, FileActionKind.Move, item, Path.Combine(_source, SortedPhoto));
+        Add(SortedPhoto, "photo");
+
+        var result = await Executor.UndoAsync((await Log.GetLastSessionAsync())!);
+
+        Assert.Empty(result.Failures);
+        Assert.Equal(["IMG_20250728_091643.jpg"], Files());
+    }
+
+    [Fact]
+    public async Task Undo_MovedFileEditedLater_ComesBackWithChanges()
+    {
+        Add("IMG_20250728_091643.jpg", "photo");
+        await ScanAndPlanAsync();
+        await Executor.ExecuteAsync(_source, Target, ExecutionMode.Move);
+        Add(SortedPhoto, "edited");
+
+        await Executor.UndoAsync((await Log.GetLastSessionAsync())!);
+
+        Assert.Equal(["IMG_20250728_091643.jpg"], Files());
+        Assert.Equal("edited", Read("IMG_20250728_091643.jpg"));
+    }
+
+    [Fact]
+    public async Task Execute_MoveVideo_TakesCompanionsAlong()
+    {
+        Add("GX010001_20250728_091643.MP4", "video");
+        Add("GX010001_20250728_091643.THM", "thumbnail");
+        await ScanAndPlanAsync();
+
+        await Executor.ExecuteAsync(_source, Target, ExecutionMode.Move);
+        await ScanAndPlanAsync();
+
+        Assert.All(Files(), file => Assert.StartsWith("_Sorted/2025/07/2025-07-28/GX010001", file));
+        Assert.Equal(2, Files().Count);
+        Assert.Empty(await Plan.GetPlanAsync(_source));
     }
 
     [Fact]

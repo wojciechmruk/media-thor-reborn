@@ -108,21 +108,22 @@
   <data name="Calendar_Proposed" xml:space="preserve"><value>New proposals: {0}. Open and save to approve.</value></data>
   <data name="Details_Copies" xml:space="preserve"><value>Identical files: {0}</value></data>
   <data name="Execution_Title" xml:space="preserve"><value>Carry out the plan</value></data>
-  <data name="Execution_Summary" xml:space="preserve"><value>To copy: {0} ({1}), identical: {2}</value></data>
+  <data name="Execution_Summary" xml:space="preserve"><value>To sort: {0} ({1}), identical: {2}</value></data>
   <data name="Execution_Target" xml:space="preserve"><value>Sorted files go to:</value></data>
-  <data name="Execution_Originals" xml:space="preserve"><value>Originals are put aside in:</value></data>
+  <data name="Execution_Duplicates" xml:space="preserve"><value>Duplicates are put aside in:</value></data>
+  <data name="Execution_ExtraSpace" xml:space="preserve"><value>Additional space needed: {0}</value></data>
   <data name="Execution_Start" xml:space="preserve"><value>Run…</value></data>
   <data name="Execution_Confirm" xml:space="preserve"><value>Yes, run</value></data>
   <data name="Execution_Back" xml:space="preserve"><value>Back</value></data>
   <data name="Execution_Working" xml:space="preserve"><value>Working…</value></data>
   <data name="Execution_Progress" xml:space="preserve"><value>{0} of {1} files, {2} of {3}</value></data>
-  <data name="Execution_Done" xml:space="preserve"><value>Done. Copied: {0}, originals put aside: {1}, errors: {2}</value></data>
-  <data name="Execution_Cancelled" xml:space="preserve"><value>Cancelled. Copied: {0}, originals put aside: {1}, errors: {2}</value></data>
+  <data name="Execution_Done" xml:space="preserve"><value>Done. Sorted: {0}, duplicates put aside: {1}, errors: {2}</value></data>
+  <data name="Execution_Cancelled" xml:space="preserve"><value>Cancelled. Sorted: {0}, duplicates put aside: {1}, errors: {2}</value></data>
   <data name="Execution_Failed" xml:space="preserve"><value>Failed: {0}</value></data>
-  <data name="Execution_Undone" xml:space="preserve"><value>Undone. Originals restored: {0}, copies removed: {1}, errors: {2}</value></data>
-  <data name="OperationMode_SetAside" xml:space="preserve"><value>Move</value></data>
-  <data name="OperationMode_CopyHelp" xml:space="preserve"><value>Sorted copies go to a new folder. Originals stay where they are.</value></data>
-  <data name="OperationMode_SetAsideHelp" xml:space="preserve"><value>Sorted files go to a new folder and originals to the _Originals folder as a backup. Nothing is deleted.</value></data>
+  <data name="Execution_Undone" xml:space="preserve"><value>Undone. Files moved back: {0}, copies removed: {1}, errors: {2}</value></data>
+  <data name="OperationMode_Move" xml:space="preserve"><value>Move</value></data>
+  <data name="OperationMode_CopyHelp" xml:space="preserve"><value>Copies go to a new folder and originals stay in place. Needs as much free space again.</value></data>
+  <data name="OperationMode_MoveHelp" xml:space="preserve"><value>Files are moved to a new folder and duplicates to _Duplicates. Takes no additional space and can be undone.</value></data>
   <data name="Session_Info" xml:space="preserve"><value>{0}, files: {1}</value></data>
   <data name="Undo_Confirm" xml:space="preserve"><value>Really undo?</value></data>
   <data name="Details_KeepThis" xml:space="preserve"><value>Keep this version</value></data>

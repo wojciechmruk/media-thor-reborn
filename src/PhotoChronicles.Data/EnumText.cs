@@ -47,10 +47,11 @@ internal static class EnumText
 
     public static readonly EnumText<ExecutionMode> Mode = new(
         (ExecutionMode.Copy, "copy"),
-        (ExecutionMode.SetAside, "set_aside"));
+        (ExecutionMode.Move, "move"));
 
     public static readonly EnumText<FileActionKind> Action = new(
         (FileActionKind.Copy, "copy"),
+        (FileActionKind.Move, "move"),
         (FileActionKind.SetAside, "set_aside"));
 
     public static readonly EnumText<SessionStatus> Session = new(

@@ -35,10 +35,47 @@ public sealed class FileTransfer(IFileHasher hasher) : IFileTransfer
         }
     }
 
-    public void Move(string from, string to)
+    public async Task MoveAsync(string from, string to, CancellationToken cancellationToken = default)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
-        File.Move(from, to, overwrite: false);
+        var targetFolder = Path.GetDirectoryName(to)!;
+        Directory.CreateDirectory(targetFolder);
+        if (CanRename(Path.GetDirectoryName(from)!, targetFolder))
+        {
+            File.Move(from, to, overwrite: false);
+            return;
+        }
+
+        await CopyAsync(from, to, await hasher.HashAsync(from, cancellationToken), cancellationToken);
+        try
+        {
+            File.Delete(from);
+        }
+        catch
+        {
+            // One file in two places would look like a duplicate, so the move did not happen at all.
+            File.Delete(to);
+            throw;
+        }
+    }
+
+    // File.Move silently copies between disks, without checking the result. Moving a folder fails instead, and
+    // that answers the question on every system, also for network shares and disks mounted inside a folder.
+    private static bool CanRename(string fromFolder, string toFolder)
+    {
+        var name = $".{Guid.NewGuid():N}.tmp";
+        var (probe, moved) = (Path.Combine(fromFolder, name), Path.Combine(toFolder, name));
+        Directory.CreateDirectory(probe);
+        try
+        {
+            Directory.Move(probe, moved);
+            Directory.Delete(moved);
+            return true;
+        }
+        catch (IOException) when (Directory.Exists(probe))
+        {
+            Directory.Delete(probe);
+            return false;
+        }
     }
 
     private static async Task CopyContentAsync(string from, string to, CancellationToken cancellationToken)

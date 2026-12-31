@@ -5,7 +5,7 @@ namespace PhotoChronicles.Core.Abstractions;
 public interface IExecutor
 {
     /// <summary>
-    /// Copies planned files to the target and verifies every copy. A problem with one file does not stop the others.
+    /// Copies or moves planned files to the target. A problem with one file does not stop the others.
     /// Cancelling keeps the files finished so far.
     /// </summary>
     Task<ExecutionResult> ExecuteAsync(
@@ -16,8 +16,8 @@ public interface IExecutor
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Brings originals back and removes copies made by the session. A copy is removed only when it is unchanged
-    /// and its original is back in place.
+    /// Moves files back and removes copies made by the session. A copy is removed only when it is unchanged
+    /// and its original is in place.
     /// </summary>
     Task<UndoResult> UndoAsync(SessionInfo session, CancellationToken cancellationToken = default);
 }

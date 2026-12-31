@@ -17,7 +17,7 @@ public interface IExecutionRepository
     Task<FileAction> BeginActionAsync(
         long sessionId, FileActionKind kind, ExecutionItem item, string to, CancellationToken cancellationToken = default);
 
-    /// <summary>Closes the action and updates known files: a copy is added, a file put aside gets its new path.</summary>
+    /// <summary>Closes the action and updates known files: a copy is added, a moved file gets its new path.</summary>
     Task CompleteActionAsync(FileAction action, CancellationToken cancellationToken = default);
 
     Task FailActionAsync(FileAction action, string error, CancellationToken cancellationToken = default);

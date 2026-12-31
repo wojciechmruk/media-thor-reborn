@@ -120,10 +120,38 @@ public sealed class SchemaTests : DatabaseTest
     }
 
     [Fact]
+    public void Migrate_SessionsOfOlderVersion_AreKept()
+    {
+        using var old = new SqliteConnection("Data Source=:memory:");
+        old.Open();
+        var migrations = Migration.LoadEmbedded();
+        Migrator.Migrate(old, migrations.Where(migration => migration.Version < 8).ToList());
+        Run("""
+            INSERT INTO execute_sessions (id, mode, source_root, target_root) VALUES (5, 'set_aside', '/s', '/t');
+            INSERT INTO action_log (id, session_id, action, status, from_path, to_path, sha256)
+            VALUES (7, 5, 'set_aside', 'done', '/s/a', '/o/a', 'x');
+            """);
+
+        Migrator.Migrate(old, migrations);
+
+        Assert.Equal("move set_aside done /s/a", Run("""
+            SELECT s.mode || ' ' || a.action || ' ' || a.status || ' ' || a.from_path
+            FROM action_log a JOIN execute_sessions s ON s.id = a.session_id WHERE a.id = 7
+            """));
+
+        object? Run(string sql)
+        {
+            using var command = old.CreateCommand();
+            command.CommandText = sql;
+            return command.ExecuteScalar();
+        }
+    }
+
+    [Fact]
     public void ActionLog_ProtectsSessionHistory()
     {
         AddFile("/a.jpg", HashA);
-        Execute("INSERT INTO execute_sessions (id, mode, source_root, target_root) VALUES (1, 'set_aside', '/zdjecia', '/archiwum')");
+        Execute("INSERT INTO execute_sessions (id, mode, source_root, target_root) VALUES (1, 'move', '/zdjecia', '/archiwum')");
         Execute($"""
             INSERT INTO action_log (session_id, file_id, action, from_path, to_path, sha256)
             VALUES (1, (SELECT id FROM files), 'copy', '/a.jpg', '/archiwum/a.jpg', '{HashA}')

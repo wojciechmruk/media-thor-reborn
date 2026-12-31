@@ -21,7 +21,7 @@ public sealed class WorkspaceState(IFolderChecker checker, IRecentFolderReposito
 
     private Task? _loading;
 
-    public ExecutionMode Mode { get; private set; } = ExecutionMode.SetAside;
+    public ExecutionMode Mode { get; private set; } = ExecutionMode.Move;
 
     public string SourcePath => _folders[FolderRole.Source].Path;
 

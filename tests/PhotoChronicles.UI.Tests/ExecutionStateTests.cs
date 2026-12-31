@@ -39,7 +39,7 @@ public sealed class ExecutionStateTests : IDisposable
         await State.ExecuteAsync();
 
         Assert.Equal((false, false), during);
-        Assert.Equal(3, State.LastResult?.CopiedFiles);
+        Assert.Equal(3, State.LastResult?.SortedFiles);
         Assert.True(State.CanExecute && Library.CanScan && !State.IsRunning);
     }
 

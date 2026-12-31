@@ -28,9 +28,13 @@
             {
                 <div class="muted small">@L["Execution_NoSource"]</div>
             }
-            @if (Workspace.Mode == ExecutionMode.SetAside && Workspace.SourcePath.Length > 0)
+            @if (Workspace.Mode == ExecutionMode.Copy)
             {
-                <div class="muted small">@L["Execution_Originals"] <span class="mono">@WorkFolders.Originals(Workspace.SourcePath)</span></div>
+                <div class="muted small">@L["Execution_ExtraSpace", Formatting.Size(Execution.Summary.Bytes)]</div>
+            }
+            else if (Workspace.SourcePath.Length > 0 && Execution.Summary.Duplicates > 0)
+            {
+                <div class="muted small">@L["Execution_Duplicates"] <span class="mono">@WorkFolders.Duplicates(Workspace.SourcePath)</span></div>
             }
         </div>
         @if (_isConfirming)
@@ -51,7 +55,7 @@
     @if (Execution.LastResult is { } result)
     {
         <div class="execution-panel__message" role="status">
-            @L[result.IsCancelled ? "Execution_Cancelled" : "Execution_Done", result.CopiedFiles, result.SetAsideFiles, result.Failures.Count]
+            @L[result.IsCancelled ? "Execution_Cancelled" : "Execution_Done", result.SortedFiles, result.SetAsideFiles, result.Failures.Count]
         </div>
     }
     @if (Execution.LastUndo is { } undo)

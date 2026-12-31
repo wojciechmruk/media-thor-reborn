@@ -50,14 +50,17 @@ public sealed class Executor(
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                if (action.Kind == FileActionKind.SetAside)
+                if (action.Kind == FileActionKind.Copy)
                 {
-                    restored += Restore(action) ? 1 : 0;
+                    removed += await RemoveCopyAsync(action, cancellationToken) ? 1 : 0;
                 }
                 else
                 {
-                    removed += await RemoveCopyAsync(action, session.TargetRoot, cancellationToken) ? 1 : 0;
+                    restored += await RestoreAsync(action, cancellationToken) ? 1 : 0;
                 }
+
+                RemoveEmptyFolders(Path.GetDirectoryName(action.To), session.TargetRoot);
+                RemoveEmptyFolders(Path.GetDirectoryName(action.To), session.SourceRoot);
 
                 await log.CompleteUndoAsync(action, cancellationToken);
             }
@@ -73,18 +76,20 @@ public sealed class Executor(
     }
 
     // Returns false when an interrupted action never reached the disk.
-    private bool Restore(FileAction action)
+    private async Task<bool> RestoreAsync(FileAction action, CancellationToken cancellationToken)
     {
-        if (!File.Exists(action.To) && File.Exists(action.From))
+        if (File.Exists(action.From))
         {
+            // Interrupted between disks: the copy may be there already, but the original was not removed yet.
+            await RemoveCopyAsync(action, cancellationToken);
             return false;
         }
 
-        transfer.Move(action.To, action.From);
+        await transfer.MoveAsync(action.To, action.From, cancellationToken);
         return true;
     }
 
-    private async Task<bool> RemoveCopyAsync(FileAction action, string targetRoot, CancellationToken cancellationToken)
+    private async Task<bool> RemoveCopyAsync(FileAction action, CancellationToken cancellationToken)
     {
         if (!File.Exists(action.To))
         {
@@ -104,18 +109,24 @@ public sealed class Executor(
         }
 
         File.Delete(action.To);
-        RemoveEmptyFolders(Path.GetDirectoryName(action.To), targetRoot);
         return true;
     }
 
-    private static void RemoveEmptyFolders(string? folder, string targetRoot)
+    private static void RemoveEmptyFolders(string? folder, string root)
     {
-        while (folder is not null
-            && PathRules.IsUnder(folder, targetRoot)
-            && !Directory.EnumerateFileSystemEntries(folder).Any())
+        for (; folder is not null && PathRules.IsUnder(folder, root); folder = Path.GetDirectoryName(folder))
         {
+            if (!Directory.Exists(folder))
+            {
+                continue;
+            }
+
+            if (Directory.EnumerateFileSystemEntries(folder).Any())
+            {
+                return;
+            }
+
             Directory.Delete(folder);
-            folder = Path.GetDirectoryName(folder);
         }
     }
 
@@ -152,7 +163,7 @@ public sealed class Executor(
         private readonly List<FileFailure> _failures = [];
         private int _done;
         private long _doneBytes;
-        private int _copied;
+        private int _sorted;
         private int _setAside;
 
         public async Task<ExecutionResult> ExecuteAsync(CancellationToken cancellationToken)
@@ -166,10 +177,9 @@ public sealed class Executor(
             {
                 foreach (var group in planned)
                 {
-                    if (await CopyGroupAsync(group, cancellationToken))
+                    if (await SortGroupAsync(group, cancellationToken))
                     {
                         _safe.Add(group.Owner.Sha256);
-                        await SetAsideAsync(group);
                     }
 
                     _done += group.Files.Count;
@@ -179,7 +189,8 @@ public sealed class Executor(
 
                 // Duplicates come last: they may be put aside only when their content is safe in the target.
                 foreach (var group in groups.Where(group =>
-                    group.Owner.Status == PlanStatus.Duplicate && _safe.Contains(group.Owner.Sha256)))
+                    mode == ExecutionMode.Move
+                    && group.Owner.Status == PlanStatus.Duplicate && _safe.Contains(group.Owner.Sha256)))
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     await SetAsideAsync(group);
@@ -190,43 +201,70 @@ public sealed class Executor(
                 isCancelled = true;
             }
 
-            return new ExecutionResult(_copied, _setAside, isCancelled, _failures);
+            return new ExecutionResult(_sorted, _setAside, isCancelled, _failures);
         }
 
-        private async Task<bool> CopyGroupAsync(FileGroup group, CancellationToken cancellationToken)
+        private async Task<bool> SortGroupAsync(FileGroup group, CancellationToken cancellationToken)
         {
-            var isComplete = true;
             foreach (var file in group.Files)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var target = Path.Combine([targetRoot, .. file.TargetPath!.Split('/')]);
-                var isCopied = await RunActionAsync(
-                    FileActionKind.Copy, file, target,
-                    () => transfer.CopyAsync(file.Path, target, file.Sha256, cancellationToken));
-                _copied += isCopied ? 1 : 0;
-                isComplete &= isCopied;
+                var isSorted = mode == ExecutionMode.Move
+                    ? await MoveAsync(FileActionKind.Move, file, target, cancellationToken)
+                    : await RunActionAsync(
+                        FileActionKind.Copy, file, target,
+                        () => transfer.CopyAsync(file.Path, target, file.Sha256, cancellationToken));
+                _sorted += isSorted ? 1 : 0;
+                if (!isSorted)
+                {
+                    // Without its video a companion file is useless, so the rest of the group stays together.
+                    return false;
+                }
+
+                if (mode == ExecutionMode.Move)
+                {
+                    // Stopping halfway would split a video from its companions. They are small, so this is quick.
+                    cancellationToken = CancellationToken.None;
+                }
             }
 
-            return isComplete;
+            return true;
         }
 
-        // Not cancellable: a rename is instant, and stopping halfway would split a video from its companions.
         private async Task SetAsideAsync(FileGroup group)
         {
-            if (mode != ExecutionMode.SetAside)
-            {
-                return;
-            }
-
             foreach (var file in group.Files)
             {
                 var target = FindFreePath(Path.Combine(
-                    WorkFolders.Originals(sourceRoot), Path.GetRelativePath(sourceRoot, file.Path)));
-                _setAside += await RunActionAsync(FileActionKind.SetAside, file, target, () =>
-                {
-                    transfer.Move(file.Path, target);
-                    return Task.CompletedTask;
-                }) ? 1 : 0;
+                    WorkFolders.Duplicates(sourceRoot), Path.GetRelativePath(sourceRoot, file.Path)));
+                _setAside += await MoveAsync(FileActionKind.SetAside, file, target, CancellationToken.None) ? 1 : 0;
+            }
+        }
+
+        private async Task<bool> MoveAsync(
+            FileActionKind kind, ExecutionItem file, string target, CancellationToken cancellationToken)
+        {
+            var isMoved = await RunActionAsync(kind, file, target, () =>
+            {
+                CheckUnchanged(file);
+                return transfer.MoveAsync(file.Path, target, cancellationToken);
+            });
+            if (isMoved)
+            {
+                RemoveEmptyFolders(Path.GetDirectoryName(file.Path), sourceRoot);
+            }
+
+            return isMoved;
+        }
+
+        // Size and time are enough here: a rename cannot damage the content, and reading everything again would take hours.
+        private static void CheckUnchanged(ExecutionItem file)
+        {
+            var info = new FileInfo(file.Path);
+            if (!info.Exists || info.Length != file.SizeBytes || info.LastWriteTimeUtc.Ticks != file.LastWriteUtcTicks)
+            {
+                throw new IOException($"The file was changed after scanning, load the folder again: {file.Path}");
             }
         }
 
