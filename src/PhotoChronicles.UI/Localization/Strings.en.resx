@@ -120,8 +120,9 @@
   <data name="Execution_Cancelled" xml:space="preserve"><value>Cancelled. Copied: {0}, originals put aside: {1}, errors: {2}</value></data>
   <data name="Execution_Failed" xml:space="preserve"><value>Failed: {0}</value></data>
   <data name="Execution_Undone" xml:space="preserve"><value>Undone. Originals restored: {0}, copies removed: {1}, errors: {2}</value></data>
-  <data name="OperationMode_SetAside" xml:space="preserve"><value>Copy and put originals aside</value></data>
-  <data name="OperationMode_Help" xml:space="preserve"><value>Originals are never deleted</value></data>
+  <data name="OperationMode_SetAside" xml:space="preserve"><value>Move</value></data>
+  <data name="OperationMode_CopyHelp" xml:space="preserve"><value>Sorted copies go to a new folder. Originals stay where they are.</value></data>
+  <data name="OperationMode_SetAsideHelp" xml:space="preserve"><value>Sorted files go to a new folder and originals to the _Originals folder as a backup. Nothing is deleted.</value></data>
   <data name="Session_Info" xml:space="preserve"><value>{0}, files: {1}</value></data>
   <data name="Undo_Confirm" xml:space="preserve"><value>Really undo?</value></data>
   <data name="Details_KeepThis" xml:space="preserve"><value>Keep this version</value></data>

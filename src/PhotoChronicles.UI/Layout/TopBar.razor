@@ -13,8 +13,8 @@
     </div>
 
     <div class="segmented" role="group" aria-label="@L["OperationMode"]">
-        <button class="segmented__item @ActiveClass(ExecutionMode.Copy)" title="@L["OperationMode_Help"]" @onclick="() => Workspace.SetMode(ExecutionMode.Copy)">@L["OperationMode_Copy"]</button>
-        <button class="segmented__item @ActiveClass(ExecutionMode.SetAside)" title="@L["OperationMode_Help"]" @onclick="() => Workspace.SetMode(ExecutionMode.SetAside)">@L["OperationMode_SetAside"]</button>
+        <button class="segmented__item @ActiveClass(ExecutionMode.Copy)" title="@L["OperationMode_CopyHelp"]" @onclick="() => Workspace.SetMode(ExecutionMode.Copy)">@L["OperationMode_Copy"]</button>
+        <button class="segmented__item @ActiveClass(ExecutionMode.SetAside)" title="@L["OperationMode_SetAsideHelp"]" @onclick="() => Workspace.SetMode(ExecutionMode.SetAside)">@L["OperationMode_SetAside"]</button>
     </div>
 
     <div class="counters top-bar__counters">

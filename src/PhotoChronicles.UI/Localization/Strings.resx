@@ -120,8 +120,9 @@
   <data name="Execution_Cancelled" xml:space="preserve"><value>Przerwano. Skopiowane: {0}, odłożone oryginały: {1}, błędy: {2}</value></data>
   <data name="Execution_Failed" xml:space="preserve"><value>Nie udało się: {0}</value></data>
   <data name="Execution_Undone" xml:space="preserve"><value>Cofnięto. Oryginały na miejscu: {0}, usunięte kopie: {1}, błędy: {2}</value></data>
-  <data name="OperationMode_SetAside" xml:space="preserve"><value>Kopiuj i odłóż oryginały</value></data>
-  <data name="OperationMode_Help" xml:space="preserve"><value>Oryginały nigdy nie są kasowane</value></data>
+  <data name="OperationMode_SetAside" xml:space="preserve"><value>Przenieś</value></data>
+  <data name="OperationMode_CopyHelp" xml:space="preserve"><value>Uporządkowane kopie trafią do nowego folderu. Oryginały zostają tam, gdzie są.</value></data>
+  <data name="OperationMode_SetAsideHelp" xml:space="preserve"><value>Uporządkowane pliki trafią do nowego folderu, a oryginały do folderu _Originals jako kopia zapasowa. Nic nie jest kasowane.</value></data>
   <data name="Session_Info" xml:space="preserve"><value>{0}, plików: {1}</value></data>
   <data name="Undo_Confirm" xml:space="preserve"><value>Na pewno cofnąć?</value></data>
   <data name="Details_KeepThis" xml:space="preserve"><value>Zostaw tę wersję</value></data>
@@ -160,7 +161,7 @@
   <data name="Settings_Data" xml:space="preserve"><value>Baza i miniatury</value></data>
   <data name="Settings_DataHint" xml:space="preserve"><value>Kopia zapasowa tego folderu wystarczy, żeby zachować kalendarz i ustawienia.</value></data>
   <data name="OperationMode" xml:space="preserve"><value>Tryb operacji</value></data>
-  <data name="OperationMode_Copy" xml:space="preserve"><value>Kopiuj</value></data>
+  <data name="OperationMode_Copy" xml:space="preserve"><value>Skopiuj</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Nie znaleziono strony.</value></data>
   <data name="PlanFilter_All" xml:space="preserve"><value>Wszystkie</value></data>
   <data name="PlanFilter_Duplicates" xml:space="preserve"><value>Duplikaty</value></data>
